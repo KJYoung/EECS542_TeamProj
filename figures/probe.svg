@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="677" height="182" viewBox="0 0 677 182" font-family="Arial, Helvetica, sans-serif" role="img"><title>Linear probe accuracy with 95% episode-bootstrap intervals</title>
+<path d="M131.0 12V133" fill="none" stroke="#c3cfd2" stroke-width="1" />
+<text x="131.0" y="153" fill="#486072" font-size="13" font-weight="400" text-anchor="middle">0</text>
+<path d="M247.0 12V133" fill="none" stroke="#c3cfd2" stroke-width="1" />
+<text x="247.0" y="153" fill="#486072" font-size="13" font-weight="400" text-anchor="middle">25</text>
+<path d="M363.0 12V133" fill="none" stroke="#c3cfd2" stroke-width="1" />
+<text x="363.0" y="153" fill="#486072" font-size="13" font-weight="400" text-anchor="middle">50</text>
+<path d="M479.0 12V133" fill="none" stroke="#c3cfd2" stroke-width="1" />
+<text x="479.0" y="153" fill="#486072" font-size="13" font-weight="400" text-anchor="middle">75</text>
+<path d="M595.0 12V133" fill="none" stroke="#c3cfd2" stroke-width="1" />
+<text x="595.0" y="153" fill="#486072" font-size="13" font-weight="400" text-anchor="middle">100</text>
+<path d="M189.0 12 V133" fill="none" stroke="#486072" stroke-width="1.5" stroke-dasharray="3 4"/>
+<text x="0" y="34" fill="#102d43" font-size="18" font-weight="600" text-anchor="start">MotionMEM</text>
+<rect x="131" y="19" width="418.99199999999996" height="18" fill="#c6e3dc"/>
+<path d="M537.0 28H562.056 M537.0 23v10 M562.056 23v10" fill="none" stroke="#007b78" stroke-width="2" />
+<circle cx="549.992" cy="28" r="4.6" fill="#007b78"/>
+<text x="671" y="35" fill="#007b78" font-size="20" font-weight="700" text-anchor="end">90.3%</text>
+<text x="0" y="77" fill="#102d43" font-size="18" font-weight="600" text-anchor="start">Pooled Wan</text>
+<rect x="131" y="62" width="348.46399999999994" height="18" fill="#d4dde3"/>
+<path d="M463.22399999999993 71H495.24 M463.22399999999993 66v10 M495.24 66v10" fill="none" stroke="#00274c" stroke-width="2" />
+<circle cx="479.46399999999994" cy="71" r="4.6" fill="#00274c"/>
+<text x="671" y="78" fill="#00274c" font-size="20" font-weight="700" text-anchor="end">75.1%</text>
+<text x="0" y="120" fill="#102d43" font-size="18" font-weight="600" text-anchor="start">DINOv2</text>
+<rect x="131" y="105" width="113.68" height="18" fill="#d4dde3"/>
+<path d="M230.76 114H257.20799999999997 M230.76 109v10 M257.20799999999997 109v10" fill="none" stroke="#00274c" stroke-width="2" />
+<circle cx="244.68" cy="114" r="4.6" fill="#00274c"/>
+<text x="671" y="121" fill="#00274c" font-size="20" font-weight="700" text-anchor="end">24.5%</text>
+<text x="365" y="175" fill="#486072" font-size="15" font-weight="400" text-anchor="middle">Eight-way classification accuracy (%)</text>
+</svg>

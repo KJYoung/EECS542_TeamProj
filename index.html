@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>What does a motion token remember? · EECS 542 · University of Michigan</title>
+  <link rel="stylesheet" href="poster.css">
+</head>
+<body><article class="poster">
+  <header>
+    <div class="mast"><strong>University of Michigan</strong><span>EECS 542 <i>/</i> Advanced Topics in Computer Vision <i>/</i> Fall 2026</span></div>
+    <div class="hero">
+      <div><div class="eyebrow project">MotionMEM &nbsp;/&nbsp; Representation analysis</div>
+        <h1>What does a <em>motion token</em> remember?</h1>
+      </div>
+      <img class="hero-art" src="figures/route-study.svg" alt="Top-view sketch of alternate routes between two endpoints around a pillar.">
+    </div>
+    <div class="authors">Sampan Chaudhuri <b>·</b> Hongze Fu <b>·</b> Xulang Guan <b>·</b> Junyoung Kim <b>·</b> Byeongju Woo</div>
+  </header>
+
+  <div class="body-grid">
+    <section class="setup">
+      <div class="eyebrow">Experimental setup</div>
+      <h2>One move per window</h2>
+      <p>A robot moves a stick between two targets. The endpoints alone cannot reveal which way it passed the pillar.</p>
+      <figure class="film"><img src="figures/route-window.svg" alt="Frames 0, 16 and 32 from the same RouteStick move."></figure>
+      <h3>Eight ways to move</h3>
+      <dl class="factors"><div><dt>Direction</dt><dd>Left or right</dd></div><div><dt>Turn</dt><dd>Clockwise or counterclockwise</dd></div><div><dt>Start angle</dt><dd>60° or 70.71°</dd></div></dl>
+      <p>Across 200 varied scenes, each combination appears in 300 windows.</p>
+      <h3 class="lined">From video to memory</h3>
+      <img class="method" src="figures/encoder.svg" alt="During training a 33-frame video is encoded by Wan VAE and compressed to one motion token. The policy combines it with sparse frame tokens.">
+      <p class="small">The decoder uses the first-frame latent and the token to reconstruct later latents. The trained encoder is then frozen.</p>
+    </section>
+
+    <section class="results">
+      <div class="eyebrow">Course experiment &nbsp;/&nbsp; Synthetic RouteStick</div>
+      <h2>Reading motion from a token</h2>
+      <div class="lead-result"><strong>90.3<span>%</span></strong><p>of eight-way motion labels predicted by a linear probe on a single 768-dimensional MotionMEM token.</p></div>
+      <figure class="probe"><img src="figures/probe.svg" alt="Linear probe accuracy is 90.3% for MotionMEM, 75.1% for pooled Wan and 24.5% for DINOv2."><figcaption>First 1,000 windows · 84 episodes · 5 episode-held-out folds. Whiskers show 95% episode-bootstrap intervals. Chance is 12.5% (dashed).</figcaption></figure>
+      <div class="subhead"><h3>Where similar motions cluster</h3><span>t-SNE</span></div>
+      <figure class="maps"><img src="figures/embedding.svg" alt="MotionMEM groups clockwise and counterclockwise moves within each travel direction more visibly than pooled Wan."><figcaption>All 2,400 windows, colored by travel and turn direction. Clockwise (CW) and counterclockwise (CCW) moves form clearer neighborhoods in MotionMEM.</figcaption></figure>
+    </section>
+
+    <aside class="context">
+      <div class="eyebrow">Reading the results</div>
+      <h2>What the probe reads</h2>
+      <p>Each feature has 768 dimensions. Wan pools the same video latents that MotionMEM receives. DINOv2 averages eight frame embeddings.</p>
+      <div class="angle"><div class="pair"><strong>91.6%</strong><span>vs.</span><strong>76.2%</strong></div><p>Start-angle accuracy for MotionMEM and pooled Wan. Both exceed 99% on travel direction.</p></div>
+      <div class="paper"><div class="eyebrow">Published policy results</div>
+      <h3>Does memory help the robot?</h3>
+      <p>Mean success on four motion-centric tasks with π<sub>0.5</sub> and memory modulation.</p>
+      <table><thead><tr><th>Memory</th><th>Success</th></tr></thead><tbody>
+      <tr><td>512 frame + ≤160 motion tokens</td><td>54.3%</td></tr>
+      <tr><td>4,096 frame tokens</td><td>44.6%</td></tr></tbody></table>
+      <p class="small">In RouteStick, substituting the motion tokens from an opposite-turn demonstration changes the robot’s replayed turn.</p></div>
+    </aside>
+  </div>
+
+  <footer><div><strong>MotionMEM</strong><span>Fu, Li, Woo et al. · arXiv:2611.36715 (2026)</span></div>
+    <div class="links"><a href="https://arxiv.org/abs/2611.36715">Read the paper ↗</a><a href="https://hongzefu.github.io/motionmem/">Project &amp; videos ↗</a>
+    <a class="qr" href="https://hongzefu.github.io/motionmem/" aria-label="QR code for the project and videos"><img src="figures/project-qr.svg" alt=""></a></div></footer>
+</article></body></html>
