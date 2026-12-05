@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="122" viewBox="0 0 990 122" font-family="Arial, Helvetica, sans-serif" role="img"><title>From a 33-frame window to a motion token</title>
+<text x="6" y="26" fill="#102d43" font-size="19" font-weight="700" text-anchor="start">Video window</text>
+<text x="6" y="105" fill="#486072" font-size="17" font-weight="400" text-anchor="start">33 RGB frames</text>
+<rect x="7" y="49" width="8" height="26" fill="#00274c"/>
+<rect x="18" y="49" width="8" height="26" fill="#97aabb"/>
+<rect x="29" y="49" width="8" height="26" fill="#97aabb"/>
+<rect x="40" y="49" width="8" height="26" fill="#97aabb"/>
+<rect x="51" y="49" width="8" height="26" fill="#97aabb"/>
+<rect x="62" y="49" width="8" height="26" fill="#97aabb"/>
+<rect x="73" y="49" width="8" height="26" fill="#97aabb"/>
+<rect x="84" y="49" width="8" height="26" fill="#97aabb"/>
+<rect x="95" y="49" width="8" height="26" fill="#97aabb"/>
+<path d="M113 62H156" fill="none" stroke="#486072" stroke-width="1.7" />
+<path d="M151 58.4 L156 62 L151 65.6" fill="none" stroke="#486072" stroke-width="1.7" />
+<text x="167" y="26" fill="#102d43" font-size="19" font-weight="700" text-anchor="start">Wan video VAE</text>
+<text x="167" y="105" fill="#486072" font-size="17" font-weight="400" text-anchor="start">9 latent steps</text>
+<rect x="168" y="54" width="9" height="16" fill="#ffcb05"/>
+<rect x="180" y="54" width="9" height="16" fill="#58778a"/>
+<rect x="192" y="54" width="9" height="16" fill="#58778a"/>
+<rect x="204" y="54" width="9" height="16" fill="#58778a"/>
+<rect x="216" y="54" width="9" height="16" fill="#58778a"/>
+<rect x="228" y="54" width="9" height="16" fill="#58778a"/>
+<rect x="240" y="54" width="9" height="16" fill="#58778a"/>
+<rect x="252" y="54" width="9" height="16" fill="#58778a"/>
+<rect x="264" y="54" width="9" height="16" fill="#58778a"/>
+<path d="M287 62H323" fill="none" stroke="#486072" stroke-width="1.7" />
+<path d="M318 58.4 L323 62 L318 65.6" fill="none" stroke="#486072" stroke-width="1.7" />
+<text x="336" y="26" fill="#102d43" font-size="19" font-weight="700" text-anchor="start">Motion encoder</text>
+<rect x="336" y="42" width="167" height="39" fill="#e3eaed"/>
+<text x="419" y="67" fill="#00274c" font-size="16" font-weight="600" text-anchor="middle">Causal Transformer</text>
+<text x="336" y="105" fill="#486072" font-size="17" font-weight="400" text-anchor="start">Reads steps in order</text>
+<path d="M510 62H543" fill="none" stroke="#486072" stroke-width="1.7" />
+<path d="M538 58.4 L543 62 L538 65.6" fill="none" stroke="#486072" stroke-width="1.7" />
+<rect x="552" y="41" width="115" height="42" fill="#00274c"/>
+<text x="609" y="67" fill="#ffffff" font-size="20" font-weight="700" text-anchor="middle">1 token</text>
+<text x="609" y="105" fill="#486072" font-size="17" font-weight="400" text-anchor="middle">768 values</text>
+<path d="M667 62H697 M697 30V92" fill="none" stroke="#486072" stroke-width="1.7" />
+<path d="M697 30H724" fill="none" stroke="#486072" stroke-width="1.7" />
+<path d="M719 26.4 L724 30 L719 33.6" fill="none" stroke="#486072" stroke-width="1.7" />
+<path d="M697 92H724" fill="none" stroke="#486072" stroke-width="1.7" />
+<path d="M719 88.4 L724 92 L719 95.6" fill="none" stroke="#486072" stroke-width="1.7" />
+<text x="736" y="25" fill="#00274c" font-size="17" font-weight="700" text-anchor="start">Training · decoder</text>
+<text x="736" y="47" fill="#102d43" font-size="16" font-weight="400" text-anchor="start">Anchor + token → later latents</text>
+<text x="736" y="88" fill="#00274c" font-size="17" font-weight="700" text-anchor="start">Evaluation · linear probe</text>
+<text x="736" y="110" fill="#102d43" font-size="16" font-weight="400" text-anchor="start">Frozen token → motion label</text>
+</svg>

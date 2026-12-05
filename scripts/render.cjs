@@ -9,16 +9,17 @@ const {pathToFileURL}=require('node:url');
   fs.mkdirSync(output,{recursive:true});
   const browser=await chromium.launch({channel:'chrome',headless:true});
   try {
-    const page=await browser.newPage({viewport:{width:1600,height:1140},deviceScaleFactor:1});
+    const page=await browser.newPage({viewport:{width:1600,height:1200},deviceScaleFactor:1});
     await page.goto(pathToFileURL(path.join(root,'index.html')).href,{waitUntil:'load'});
     await page.evaluate(()=>Promise.all(Array.from(document.images,img=>img.decode())));
     await page.evaluate(()=>document.fonts.ready);
     await page.locator('.poster').screenshot({path:path.join(output,'poster.png')});
-    const geometry=()=>Object.fromEntries(['header','.body-grid','.setup','.setup .small','.maps figcaption','.paper .small','footer','.poster'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [s,[r.y,r.height,r.bottom].map(Math.round)]}));
-    console.log('Screen geometry',await page.evaluate(geometry));
     await page.emulateMedia({media:'print'});
-    console.log('Print geometry',await page.evaluate(geometry));
-    await page.pdf({path:path.join(output,'poster-A0.pdf'),preferCSSPageSize:true,printBackground:true,displayHeaderFooter:false});
+    const size = await page.locator('.poster').boundingBox();
+    if (Math.abs(size.width - 40*96) > 1 || Math.abs(size.height - 30*96) > 1)
+      throw new Error('Poster exceeds the 40 × 30 inch print layout: ' + JSON.stringify(size));
+    console.log('Print canvas', size);
+    await page.pdf({path:path.join(output,'poster-40x30.pdf'),preferCSSPageSize:true,printBackground:true,displayHeaderFooter:false});
     await page.emulateMedia({media:'screen'});
     await page.setViewportSize({width:390,height:844});
     const mobileOverflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);

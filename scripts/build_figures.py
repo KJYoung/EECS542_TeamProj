@@ -2,10 +2,9 @@
 from pathlib import Path
 from xml.sax.saxutils import escape
 from itertools import groupby
-from base64 import b64encode
+import math
 from PIL import Image
 import csv
-import math
 
 ROOT = Path(__file__).resolve().parents[1]
 IN = ROOT / "inputs"
@@ -32,46 +31,59 @@ def save(name,w,h,title,parts):
     (OUT / (name + ".svg")).write_text(svg + "\n".join(parts) + "\n</svg>\n")
 
 def routes():
-    # Both paths have the same endpoints. The 6 cm endpoint-to-pillar gap
-    # gives maximum excursion gap*tan(angle)/2 (final_share 1.A).
-    p = []
-    for x in range(40,414,29):
-        for y in range(12,160,22):
-            p.append(dot(x,y,1.15,"#526c82"))
-    p += [path("M56 86 H380","#708597",1,extra='stroke-dasharray="3 5"'),
-          rect(208,72,24,28,"#b9cbd1")]
-    for angle,stroke in [(60,"#83a7ba"),(70.71,MAIZE)]:
-        # Plot y at reduced scale in both dimensions so arcs fit the title band.
-        # Only the path geometry and common endpoints are illustrated here.
-        rise = math.tan(math.radians(angle))*24
-        p += [path(f"M60 86 Q220 {86-2*rise:.2f} 380 86",stroke,3.8),
-              path(f"M60 86 Q220 {86+2*rise:.2f} 380 86",stroke,3.8)]
-    p += [dot(60,86,6,WHITE),dot(380,86,6,WHITE),
-          text(49,112,"A",14,WHITE,700),text(382,112,"B",14,WHITE,700),
-          text(220,183,"TWO ROUTES AROUND A PILLAR",13,"#d2dfe4",700,"middle")]
-    save("route-study",440,192,"RouteStick path schematic with common endpoints and two start angles",p)
+    # Each quadratic curve starts at the given angle to the horizontal.
+    # Reflecting it about the row exchanges clockwise and counterclockwise.
+    parts = []
+    for center, sign, label in [(126,-1,"Clockwise"), (380,1,"Counterclockwise")]:
+        parts.append(text(center,22,label,19,BLUE,700,"middle"))
+        gap = 76
+        y = 165 if sign == -1 else 48
+        left, right = center-gap, center+gap
+        parts.append(path(f"M{left} {y}H{right}", RULE, 1, extra='stroke-dasharray="3 4"'))
+        parts.append(rect(center-6,y-7,12,14,"#85919a"))
+        for angle,extra in [(70.71,""),(60,'stroke-dasharray="7 4"')]:
+            rise = gap*math.tan(math.radians(angle))
+            parts.append(path(f"M{left} {y} Q{center} {y+sign*rise:.1f} {right} {y}",BLUE,2.5,extra=extra))
+            apex=y+sign*rise/2
+            parts.append(path(f"M{center-5} {apex-3.6:.1f} l7 3.6 -7 3.6z","none",0,BLUE))
+        parts.extend([dot(left,y,4.2,BLUE),dot(right,y,4.2,BLUE)])
+    parts.extend([path("M74 194h34",BLUE,2.5),text(117,200,"70.71°",17),
+                  path("M230 194h34",BLUE,2.5,extra='stroke-dasharray="7 4"'),text(273,200,"60°",17),
+                  rect(359,188,10,13,"#85919a"),text(377,200,"Pillar",17)])
+    save("route-study",506,210,"Two rightward routes at two start angles",parts)
 
-def filmstrip():
-    p = []
-    for i,t in enumerate([0,16,32]):
-        raw=b64encode((IN/f"episode003-{i+1}.png").read_bytes()).decode()
-        x = i*171
-        p += [f'<image x="{x}" y="0" width="160" height="108" href="data:image/png;base64,{raw}"/>',
-              text(x,132,f"FRAME {t:02}",14,MUTED,700)]
-    save("route-window",502,137,"Three frames from one synthetic RouteStick move, episode 003",p)
-
-def method():
-    # Left-to-right schematic, with training and policy use shown separately.
-    p=[]
-    for y,tag,items in [(4,"ENCODER TRAINING",["33 frames","Wan VAE","Motion token"]),
-                        (91,"POLICY USE",["Sparse frames","Motion tokens","π₀.₅ policy"])]:
-        p += [text(0,y+14,tag,15,TEAL,700)]
-        for i,(x,label) in enumerate(zip([0,175,350],items)):
-            p += [rect(x,y+26,150,43, BLUE if i==2 else LIGHT),
-                  text(x+75,y+54,label,18,WHITE if i==2 else INK,600,"middle")]
-        p += [text(162,y+55,"+" if y==91 else "→",19,MUTED,600,"middle"),
-              text(337,y+55,"→",19,MUTED,600,"middle")]
-    save("encoder",500,165,"Motion encoder training and policy memory assembly",p)
+def window_method():
+    # Each anchor starts a 33-frame window: one initial latent, then a
+    # latent per four frames. The upper branch is the pretraining objective;
+    # the lower branch uses the same frozen token in the course experiment.
+    parts = []
+    def arrow(d, x, y):
+        parts.extend([path(d, MUTED, 1.7), path(f"M{x-5} {y-3.6} L{x} {y} L{x-5} {y+3.6}", MUTED, 1.7)])
+    parts.extend([text(6,26,"Video window",19,INK,700),
+                  text(6,105,"33 RGB frames",17,MUTED)])
+    for i in range(9):
+        parts.append(rect(7+i*11,49,8,26,BLUE if i==0 else "#97aabb"))
+    arrow("M113 62H156",156,62)
+    parts.extend([text(167,26,"Wan video VAE",19,INK,700),
+                  text(167,105,"9 latent steps",17,MUTED)])
+    for i in range(9):
+        parts.append(rect(168+i*12,54,9,16,MAIZE if i==0 else "#58778a"))
+    arrow("M287 62H323",323,62)
+    parts.extend([text(336,26,"Motion encoder",19,INK,700),
+                  rect(336,42,167,39,"#e3eaed"),
+                  text(419,67,"Causal Transformer",16,BLUE,600,"middle"),
+                  text(336,105,"Reads steps in order",17,MUTED)])
+    arrow("M510 62H543",543,62)
+    parts.extend([rect(552,41,115,42,BLUE),text(609,67,"1 token",20,WHITE,700,"middle"),
+                  text(609,105,"768 values",17,MUTED,400,"middle")])
+    parts.append(path("M667 62H697 M697 30V92",MUTED,1.7))
+    for y in (30,92):
+        arrow(f"M697 {y}H724",724,y)
+    parts.extend([text(736,25,"Training · decoder",17,BLUE,700),
+                  text(736,47,"Anchor + token → later latents",16,INK),
+                  text(736,88,"Evaluation · linear probe",17,BLUE,700),
+                  text(736,110,"Frozen token → motion label",16,INK)])
+    save("window-method",990,122,"From a 33-frame window to a motion token",parts)
 
 def embedding():
     # The share supplies a rendered comparison, not coordinates. Carry its
@@ -85,7 +97,7 @@ def embedding():
     p=[]
     for side,name in enumerate(["MotionMEM","Pooled Wan"]):
         xp=side*346
-        p += [rect(xp,0,331,225,"#f8f9f6"),text(xp+13,24,name,17,INK,700)]
+        p += [text(xp+158,24,name,19,INK,700,"middle")]
         marks={c:[] for c in palette}
         # Remove only neutral frame/title and colour-key swatches, retaining
         # the visible coloured plot marks; no raw coordinates are inferred.
@@ -104,39 +116,35 @@ def embedding():
                     marks[c].append(f'M{pos} {y}h{n}v1h-{n}z')
                 pos+=n
         # Preserve the same scale on both axes, for both panels.
-        p.append(f'<g transform="translate({xp+61},27) scale(.288)">')
+        p.append(f'<g transform="translate({xp+26},26) scale(.39)">')
         for c,d in marks.items():
             assert d
             p.append('<path fill="'+palette[c]+'" d="'+" ".join(d)+'"/>')
         p.append("</g>")
     for i,(c,l) in enumerate(zip(palette.values(),labels)):
         x=35+i*166
-        p += [dot(x,248,5.5,c),text(x+12,254,l,16,INK)]
-    save("embedding",677,262,"Separate t-SNE embeddings, coloured by direction and turn",p)
+        p += [dot(x,310,5.5,c),text(x+12,316,l,16,INK)]
+    save("embedding",677,324,"Separate t-SNE embeddings, coloured by direction and turn",p)
 
 def probe():
-    p=[]
-    x0,x1=131,595
-    def axis(z):return x0+(x1-x0)*z/100
-    for v in [0,25,50,75,100]:
-        x=axis(v); p += [path(f'M{x} 12V133',RULE,1),text(x,153,str(v),13,MUTED,400,"middle")]
-    p += [path(f'M{axis(12.5)} 12 V133',MUTED,1.5,extra='stroke-dasharray="3 4"')]
-    rows=list(csv.DictReader((IN/"probes.csv").read_text().splitlines()))
-    for i,r in enumerate(rows):
-        y=28+43*i
-        lo,z,hi=[float(r[k]) for k in ('linear_lo','linear','linear_hi')]
+    p = []
+    x0, x1 = 0, 349
+    def axis(v): return x0+(x1-x0)*v/100
+    rows = list(csv.DictReader((IN/"probes.csv").read_text().splitlines()))
+    for i,row in enumerate(rows):
+        y = 22+i*54
+        lo,z,hi = [float(row[k]) for k in ("linear_lo","linear","linear_hi")]
         assert 0<=lo<=z<=hi<=100
-        col=TEAL if i==0 else BLUE
-        p += [text(0,y+6,r["feature"],18,INK,600),
-              rect(x0,y-9,axis(z)-x0,18,"#c6e3dc" if i==0 else "#d4dde3"),
-              path(f'M{axis(lo)} {y}H{axis(hi)} M{axis(lo)} {y-5}v10 M{axis(hi)} {y-5}v10',col,2),
-              dot(axis(z),y,4.6,col),text(671,y+7,f"{z:.1f}%",20,col,700,"end")]
-    p += [text(365,175,"Eight-way classification accuracy (%)",15,MUTED,400,"middle")]
-    save("probe",677,182,"Linear probe accuracy with 95% episode-bootstrap intervals",p)
+        p += [text(0,y,row["feature"],17,INK,600),text(x1,y,f"{z:.1f}%",17,INK,600,"end"),
+              rect(0,y+7,axis(z),11,"#99afbb" if i else "#537687"),
+              path(f"M{axis(lo)} {y+12.5}H{axis(hi)} M{axis(lo)} {y+8}v9 M{axis(hi)} {y+8}v9",INK,1.8),
+              path(f"M{axis(12.5)} {y+4}v18",INK,1.4,extra='stroke-dasharray="3 2"')]
+    p += [path(f"M0 160H{x1}",RULE,1),text(0,180,"0",15,MUTED),
+          text(x1/2,180,"Accuracy (%)",15,MUTED,400,"middle"),text(x1,180,"100",15,MUTED,400,"end")]
+    save("probe",350,184,"Eight-way linear probe with 95% episode-bootstrap intervals",p)
 
 if __name__ == "__main__":
     routes()
-    filmstrip()
-    method()
+    window_method()
     embedding()
     probe()
