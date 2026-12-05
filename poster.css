@@ -8,16 +8,16 @@
 }
 * { box-sizing: border-box }
 body { margin: 0; background: #e3e5e8 }
-.poster { width: 100rem; min-height: 75rem; margin: auto; padding: .8rem 1.35rem 7.5rem; background: white }
+.poster { width: 100rem; min-height: 75rem; margin: auto; padding: .8rem 1.35rem 5rem; background: white }
 h1, h2, h3, p, figure { margin: 0 }
 .masthead { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding: 0 .27rem .56rem }
 h1 { font-size: 2.37rem; font-weight: 750; line-height: 1.03; letter-spacing: -.048em; color: #0c0e10 }
 .authors { margin: .34rem 0 .17rem; font-size: 1.23rem; line-height: 1.12; font-weight: 700 }
 .affiliation { font-size: .87rem }
 .university-logo { width: 5.25rem; height: auto }
-.columns { display: grid; grid-template-columns: minmax(0, 28.5fr) minmax(0, 39fr) minmax(0, 32.5fr); align-items: start; gap: 1.05rem }
+.columns { display: grid; grid-template-columns: minmax(0, 28.5fr) minmax(0, 39fr) minmax(0, 32.5fr); align-items: start; gap: 1.50rem }
 .column { min-width: 0 }
-.column > section + section { margin-top: 1.15rem }
+.column > section + section { margin-top: 1.40rem }
 h2 { background: var(--navy); color: white; text-align: center; font-size: 1.46rem; font-weight: 700; letter-spacing: -.026em; line-height: 1.1; padding: .28rem .25rem .33rem; margin-bottom: .55rem }
 h3 { font-size: 1.04rem; line-height: 1.14; font-weight: 700; margin: .5rem 0 .24rem }
 p { font-size: .96rem; line-height: 1.29 }
@@ -25,10 +25,12 @@ figure img { display: block; width: 100%; height: auto; object-fit: contain }
 figcaption { font-size: .84rem; line-height: 1.23; color: var(--muted); margin-top: .23rem }
 figcaption b { color: var(--ink) }
 .context figure { margin: .25rem 0 }
-.context .lead { font-size: 1.07rem; letter-spacing: -.012em }
-.memory-examples { display: grid; grid-template-columns: 1.18fr 1fr 1fr; gap: .27rem; align-items: end }
-.context .memory-examples figure { margin: .2rem 0 .2rem }
-.memory-examples figcaption { font-size: .66rem; line-height: 1.15; text-align: center; margin-top: .10rem; font-weight: 700 }
+.motivation-row { display: grid; align-items: center; gap: .85rem }
+.motivation-row.sampling { grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr) }
+.motivation-row.budget { grid-template-columns: minmax(0, .93fr) minmax(0, 1fr); margin-top: .50rem }
+.context .motivation-row figure { margin: 0 }
+.motivation-row p { font-size: .90rem; line-height: 1.24 }
+.motivation-row strong { display: block; margin-bottom: .20rem; font-size: .97rem }
 .embedding-layout { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem }
 .motion-key { border-left: .045rem solid #bfc7cf; padding-left: .43rem; color: var(--ink); font-size: .8rem; line-height: 1.19 }
 .motion-key b { font-size: .8rem }
@@ -45,9 +47,9 @@ figcaption b { color: var(--ink) }
 .probe-key { display: flex; gap: .72rem; align-items: center; list-style: none; padding: 0; margin: .32rem 0 .22rem }
 .probe-key li { display: flex; align-items: center; gap: .2rem; font-size: .72rem; color: var(--ink) }
 .probe-key i { width: .54rem; height: .36rem }
-.probe-key .motionmem { background: #216a9b }
-.probe-key .wan { background: #c7671c }
-.probe-key .dino { background: #368055 }
+.probe-key .motionmem { background: #1f77b4 }
+.probe-key .wan { background: #ff7f0e }
+.probe-key .dino { background: #2ca02c }
 .probe-panels { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; margin-bottom: .22rem }
 .context .probe-panels figure { margin: 0 }
 .probe-panels h4 { font-size: .86rem; line-height: 1.1; margin: .08rem 0 .12rem }
@@ -81,6 +83,10 @@ thead { border-bottom: .045rem solid #434951 }
 .tiers [scope="rowgroup"] { white-space: normal; max-width: 3.25rem; text-align: left; vertical-align: top }
 .tiers [scope="row"] { text-align: left }
 .tiers tbody tr:has([scope="rowgroup"]) > * { border-top: .045rem solid var(--rule) }
+.tiers .context-methods { border-inline-start: .055rem solid #8a9198 }
+/* Count from the right because task names span several tier rows. */
+.tiers :is(thead tr:last-child, tbody tr) > :nth-last-child(5) { padding-inline-end: .36rem }
+.tiers :is(thead tr:last-child, tbody tr) > :nth-last-child(4) { padding-inline-start: .36rem }
 .tiers .group-avg { background: #f2f3f5 }
 .tiers th:nth-last-child(5), .tiers td:nth-last-child(5), .tiers th:nth-last-child(2), .tiers td:nth-last-child(2) { color: #00274c }
 .tiers .groups th { color: var(--ink) }
@@ -104,8 +110,8 @@ thead { border-bottom: .045rem solid #434951 }
   .university-logo { width: 2.6rem }
   .columns { display: block }
   .column + .column, .column > section + section { margin-top: 1.2rem }
-  .memory-examples { grid-template-columns: 1fr 1fr }
-  .memory-examples figure:first-child { grid-column: 1 / -1; width: 72%; margin-inline: auto }
+  .motivation-row.sampling, .motivation-row.budget { grid-template-columns: 1fr }
+  .motivation-row.sampling p { grid-row: 1 }
   .probe-panels { grid-template-columns: 1fr }
   .probe-panels h4 { font-size: 1rem }
   .latent-readouts p, .probes { font-size: .83rem }

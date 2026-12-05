@@ -1,8 +1,11 @@
 """Generate the poster artwork. Run from any directory with Python 3 and Pillow."""
 from pathlib import Path
 from xml.sax.saxutils import escape
+from xml.etree import ElementTree
 from itertools import groupby
 import math
+from base64 import b64encode
+from io import BytesIO
 from PIL import Image
 import csv
 
@@ -29,6 +32,29 @@ def dot(x,y,r,fill):
 def save(name,w,h,title,parts):
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="Arial, Helvetica, sans-serif" role="img"><title>{escape(title)}</title>\n'
     (OUT / (name + ".svg")).write_text(svg + "\n".join(parts) + "\n</svg>\n")
+
+def sampling_comparison():
+    source = ElementTree.parse(OUT / "motionmem" / "sparse-frames.svg")
+    link = "{http://www.w3.org/1999/xlink}href"
+    frames = {img.get("id"): img.get(link) for img in source.findall(".//{*}image")}
+    parts = [text(0, 22, "Sampled frames → frame tokens", 21, INK, 700),
+             text(363, 22, "33 video frames → one motion token", 21, INK, 700),
+             path("M342 4V123", RULE, 1.5)]
+
+    def thumbnail(frame, x, width):
+        # Crop only the empty tabletop below the action. Keep the gripper and objects.
+        parts.append(f'<svg x="{x}" y="32" width="{width}" height="91" viewBox="0 0 256 165" '
+                     f'preserveAspectRatio="xMidYMid slice"><image width="256" height="256" '
+                     f'href="{frames[frame]}"/></svg>')
+
+    thumbnail("source-5", 0, 142)
+    thumbnail("source-8", 180, 142)
+    parts.append(text(161, 80, "…", 23, MUTED, align="middle"))
+    # The first, middle and last thumbnails of one 33-frame window.
+    for frame, x in zip(("source-56", "source-62", "source-68"), (363, 523, 683)):
+        thumbnail(frame, x, 151)
+    save("sampling-comparison", 835, 124, "Sampled observations and a motion window", parts)
+
 
 def routes():
     # Each quadratic curve starts at the given angle to the horizontal.
@@ -138,38 +164,23 @@ def probe():
     save("probe",350,184,"Eight-way linear probe with 95% episode-bootstrap intervals",p)
 
 def probe_charts():
-    # The paired panels share axis bounds, colors and the ordering of features.
-    colors = {"MotionMEM": "#216a9b", "Pooled Wan": "#c7671c", "DINOv2": "#368055"}
-    targets = ("Eight-way", "Direction", "Turn", "Start angle")
-    with (IN / "probes.csv").open() as stream:
-        rows = {(row["target"], row["feature"]): row for row in csv.DictReader(stream)}
-    x0, x1 = 59, 240
-    def axis(percent):
-        return x0 + (x1 - x0) * percent / 100
-
-    for field, title in (("knn", "20-neighbor accuracy"), ("linear", "Linear probe accuracy")):
-        parts = []
-        for tick in (0, 50, 100):
-            x = axis(tick)
-            parts.extend([path(f"M{x} 17V185", RULE, .8), text(x, 12, str(tick), 12, MUTED, align="middle")])
-        for group, target in enumerate(targets):
-            top = 20 + 43 * group
-            parts.append(text(0, top + 20, target, 11.6, INK, 600))
-            for band, (feature, color) in enumerate(colors.items()):
-                row = rows[target, feature]
-                value, low, high = (float(row[key]) for key in (field, field + "_lo", field + "_hi"))
-                assert 0 <= low <= value <= high <= 100
-                y = top + 12 * band
-                lower, upper = axis(low), axis(high)
-                parts.append(f"<g><title>{feature}, {target}: {value:.1f}% (95% CI {low:.1f}–{high:.1f})</title>")
-                parts.append(rect(x0, y, axis(value) - x0, 8, color))
-                parts.append(path(f"M{lower} {y+4}H{upper} M{lower} {y+1}v6 M{upper} {y+1}v6", INK, 1.05))
-                parts.append(text(277, y+8, f"{value:.1f}", 11.8, INK, align="end"))
-                parts.append("</g>")
-        save("probe-" + field, 280, 186, title + " on four synthetic RouteStick targets", parts)
+    # Use matching pixel bounds so the two original accuracy axes stay aligned.
+    # The HTML supplies the shared legend, title and horizontal method labels.
+    with Image.open(IN / "motion-classification.png") as source:
+        if source.size != (1009, 892):
+            raise ValueError("Probe crop coordinates require the 1009 × 892 source figure")
+        for method, top, title in (("knn", 61, "k-NN"), ("linear", 433, "Linear probe")):
+            panel = source.crop((72, top, 1009, top + 326))
+            encoded = BytesIO()
+            panel.save(encoded, format="PNG")
+            pixels = b64encode(encoded.getvalue()).decode("ascii")
+            width, height = panel.size
+            image = f'<image width="{width}" height="{height}" href="data:image/png;base64,{pixels}"/>'
+            save("probe-" + method, width, height, title + " accuracy on eight motion classes", [image])
 
 
 if __name__ == "__main__":
+    sampling_comparison()
     routes()
     window_method()
     embedding()

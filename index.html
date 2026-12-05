@@ -20,13 +20,14 @@
     <div class="column context">
       <section>
         <h2>Motivation</h2>
-        <p class="lead"><strong>To retrace a path, a robot must remember which way it went around a pillar.</strong></p>
-        <div class="memory-examples">
-          <figure><img src="figures/motionmem/sparse-frames.svg" alt="Frame memory samples individual observations. A motion token encodes a full window."><figcaption>Sampling the past</figcaption></figure>
-          <figure><img src="figures/motionmem/memory-budget.svg" alt="Frame-only success plateaus at 44.6%. MotionMEM reaches 54.3% at 672 tokens."><figcaption>Success by token budget</figcaption></figure>
-          <figure><img src="figures/motionmem/difficulty.svg" alt="Success by difficulty for frozen video features, an action-trained encoder, and MotionMEM."><figcaption>Success by difficulty</figcaption></figure>
+        <div class="motivation-row sampling">
+          <figure><img src="figures/motionmem/sparse-frames.svg" alt="Two sampled frames lose the motion between them. The motion encoder instead maps each 33-frame video clip to one token."></figure>
+          <p><strong>Same endpoints, different turns.</strong> In RouteStick, the robot must repeat the path it saw. Sparse frames can miss which side of a pillar it took.</p>
         </div>
-        <p>With modulation, <b>672 tokens</b> reach 54.3% success, versus 44.6% with 4,096 frame tokens.</p>
+        <div class="motivation-row budget">
+          <figure><img src="figures/motionmem/memory-budget.svg" alt="Success by memory budget. MotionMEM reaches 54.3% with 672 tokens. Frame-only memory reaches 44.6% with 4,096 tokens."></figure>
+          <p><strong>What does motion add?</strong> Across four tasks with modulation, 512 frame + 160 motion tokens reach <b>54.3%</b> success. Frames alone reach <b>44.6%</b> at 4,096 tokens.</p>
+        </div>
       </section>
       <section class="latent">
         <h2>Latent structure</h2>
@@ -47,18 +48,17 @@
           <figcaption>Left and right travel separate in both maps. MotionMEM also separates clockwise (CW) and counterclockwise (CCW) turns more clearly.</figcaption>
         </figure>
         <div class="latent-readouts">
-          <h3>Probing a frozen token</h3>
-          <p>1,000 clips, 84 episodes, five episode-grouped folds. Wan pools four time bins. DINOv2 averages eight frames.</p>
+          <h3>Probing eight-way motion classification</h3>
           <ul class="probe-key" aria-label="Feature colors">
             <li><i class="motionmem"></i>MotionMEM</li>
             <li><i class="wan"></i>Pooled Wan</li>
             <li><i class="dino"></i>DINOv2</li>
           </ul>
           <div class="probe-panels">
-            <figure><h4>k-NN <span>(k = 20)</span></h4><img src="figures/probe-knn.svg" alt="Eight-way k-NN accuracy is 70.1% for MotionMEM, 58.3% for pooled Wan and 21.3% for DINOv2. Bars also show direction, turn and start angle."></figure>
-            <figure><h4>Linear probe</h4><img src="figures/probe-linear.svg" alt="Eight-way linear accuracy is 90.3% for MotionMEM, 75.1% for pooled Wan and 24.5% for DINOv2. The largest binary gain over Wan is 15.4 points on start angle."></figure>
+            <figure><h4>k-NN <span>(k = 20)</span></h4><img src="figures/probe-knn.svg" alt="Eight-way k-NN accuracy is 70.1% for MotionMEM, 58.3% for pooled Wan and 21.3% for DINOv2."></figure>
+            <figure><h4>Linear probe</h4><img src="figures/probe-linear.svg" alt="Eight-way linear accuracy is 90.3% for MotionMEM, 75.1% for pooled Wan and 24.5% for DINOv2."></figure>
           </div>
-          <p>Accuracy (%), with 95% episode-bootstrap intervals. Chance is 12.5% for eight-way classification and 50% for each motion factor.</p>
+          <p>Accuracy on 1,000 clips from 84 episodes, with five folds split by episode. Whiskers show 95% bootstrap intervals. Chance is 0.125.</p>
           <h3>Event recovery</h3>
           <table class="probes" aria-label="Forced-choice reconstruction pass rate in percent"><thead><tr><th>Event</th><th><i>n</i></th><th>Token</th><th>VAE</th><th>First frame</th></tr></thead>
         <tbody><tr><th>Hidden mid-window</th><td>79</td><td>93.7</td><td><strong>100</strong></td><td><strong>100</strong></td></tr><tr><th>Hidden at start</th><td>203</td><td>24.6</td><td><strong>100</strong></td><td>—*</td></tr><tr><th>Objects stay separate</th><td>54</td><td><strong>100</strong></td><td><strong>100</strong></td><td>92.6</td></tr><tr><th>Motion direction</th><td>579</td><td><strong>100</strong></td><td><strong>100</strong></td><td>0</td></tr></tbody></table>
@@ -90,29 +90,30 @@
       <section class="performance">
         <h2>Policy success on RoboMME</h2>
         <h3>Four motion-centric tasks</h3>
-        <p class="legend">Success (%) over 700 episodes, averaged across three evaluation seeds.</p>
+        <p class="legend">Success (%) over 700 episodes, averaged across three evaluation seeds. Bold marks each row’s highest success rate.</p>
         <div class="table-wrap"><table class="matrix tiers" aria-label="Success on the four motion-centric tasks">
+<colgroup span="2"></colgroup><colgroup span="7"></colgroup><colgroup class="context-methods" span="3"></colgroup><colgroup span="1"></colgroup>
 <thead><tr class="groups"><td colspan="2"></td><th colspan="7" scope="colgroup">Modulation</th><th colspan="3" scope="colgroup">Context</th><th scope="col">Ext.</th></tr><tr><th scope="col">Task</th><th scope="col">Tier</th><th scope="col" title="FrameSamp · 512">Frame<span>512</span></th><th scope="col" title="FrameSamp · 1024">Frame<span>1024</span></th><th scope="col" title="FrameSamp · 2048">Frame<span>2048</span></th><th scope="col" title="FrameSamp · 4096">Frame<span>4096</span></th><th scope="col" title="Wan-1 · 512+160">Wan-1<span>512<br>+160</span></th><th scope="col" title="Wan-9 · 512+720">Wan-9<span>512<br>+720</span></th><th scope="col" title="MotionMEM · 512+160">MM<span>512<br>+160</span></th><th scope="col" title="FrameSamp · 512">Frame<span>512</span></th><th scope="col" title="FrameSamp · 1024">Frame<span>1024</span></th><th scope="col" title="MotionMEM · 512+160">MM<span>512<br>+160</span></th><th scope="col" title="NativeMEM · –">Native<span>–</span></th></tr></thead>
 <tbody>
-<tr><th rowspan="4" scope="rowgroup">BinFill</th><th scope="row">E</th><td>80.7</td><td>78.0</td><td>80.7</td><td>86.7</td><td>85.3</td><td>82.7</td><td>92.7</td><td><strong>76.0</strong></td><td>59.3</td><td>85.3</td><td><strong>88.0</strong></td></tr>
-<tr><th scope="row">M</th><td>57.3</td><td>52.7</td><td>68.0</td><td>62.0</td><td>62.7</td><td>52.7</td><td>86.7</td><td>25.3</td><td>13.3</td><td>46.0</td><td>50.7</td></tr>
-<tr><th scope="row">H</th><td>16.0</td><td>23.3</td><td>22.7</td><td>30.0</td><td>20.7</td><td>18.0</td><td>38.7</td><td>8.0</td><td>4.0</td><td>11.3</td><td>21.3</td></tr>
-<tr class="group-avg"><th scope="row">Avg</th><td>51.3</td><td>51.3</td><td>57.1</td><td>59.6</td><td>56.2</td><td>51.1</td><td>72.7</td><td>36.4</td><td>25.6</td><td>47.6</td><td>53.3</td></tr>
-<tr><th rowspan="5" scope="rowgroup">Route<br>Stick</th><th scope="row">E</th><td><strong>84.0</strong></td><td><strong>96.7</strong></td><td><strong>100.0</strong></td><td>98.7</td><td><strong>94.0</strong></td><td><strong>95.3</strong></td><td><strong>100.0</strong></td><td>28.7</td><td><strong>62.0</strong></td><td><strong>96.0</strong></td><td>83.3</td></tr>
-<tr><th scope="row">M</th><td>44.7</td><td>88.0</td><td>95.3</td><td><strong>99.3</strong></td><td><strong>94.0</strong></td><td>87.3</td><td>94.7</td><td>16.7</td><td>42.0</td><td>74.0</td><td>84.0</td></tr>
-<tr><th scope="row">H</th><td>17.3</td><td>58.0</td><td>70.0</td><td>82.7</td><td>51.3</td><td>44.7</td><td>84.7</td><td>7.3</td><td>9.3</td><td>48.7</td><td>60.0</td></tr>
-<tr><th scope="row">XH</th><td>0.7</td><td>5.3</td><td>38.0</td><td>28.0</td><td>20.0</td><td>3.3</td><td>56.0</td><td>0.0</td><td>0.0</td><td>4.7</td><td>18.0</td></tr>
-<tr class="group-avg"><th scope="row">Avg</th><td>36.7</td><td>62.0</td><td>75.8</td><td>77.2</td><td>64.8</td><td>57.7</td><td>83.8</td><td>13.2</td><td>28.3</td><td>55.8</td><td>61.3</td></tr>
-<tr><th rowspan="4" scope="rowgroup">Video<br>Repick</th><th scope="row">E</th><td>24.0</td><td>27.3</td><td>30.0</td><td>19.3</td><td>22.7</td><td>24.0</td><td>48.7</td><td>33.3</td><td>22.0</td><td>25.3</td><td>34.0</td></tr>
-<tr><th scope="row">M</th><td>28.0</td><td>32.7</td><td>30.7</td><td>26.7</td><td>30.0</td><td>24.7</td><td>36.7</td><td>24.0</td><td>11.3</td><td>14.7</td><td>28.0</td></tr>
-<tr><th scope="row">XH</th><td>22.7</td><td>31.3</td><td>24.0</td><td>31.3</td><td>26.0</td><td>24.7</td><td>50.0</td><td>24.0</td><td>16.0</td><td>19.3</td><td>32.7</td></tr>
-<tr class="group-avg"><th scope="row">Avg</th><td>24.9</td><td>30.4</td><td>28.2</td><td>25.8</td><td>26.2</td><td>24.4</td><td>45.1</td><td>27.1</td><td>16.4</td><td>19.8</td><td>31.6</td></tr>
-<tr><th rowspan="5" scope="rowgroup">Video<br>Unmask<br>Swap</th><th scope="row">E</th><td>18.0</td><td>23.3</td><td>16.0</td><td>24.0</td><td>22.7</td><td>22.0</td><td>16.0</td><td>24.7</td><td>20.0</td><td>22.0</td><td>23.3</td></tr>
-<tr><th scope="row">M</th><td>26.0</td><td>29.3</td><td>24.7</td><td>22.7</td><td>26.0</td><td>24.7</td><td>31.3</td><td>20.0</td><td>22.7</td><td>27.3</td><td>28.0</td></tr>
-<tr><th scope="row">H</th><td>6.7</td><td>7.3</td><td>6.7</td><td>4.0</td><td>7.3</td><td>10.0</td><td>14.7</td><td>10.0</td><td>7.3</td><td>11.3</td><td>5.3</td></tr>
-<tr><th scope="row">XH</th><td>17.3</td><td>12.7</td><td>14.0</td><td>9.3</td><td>14.0</td><td>12.0</td><td>9.3</td><td>10.0</td><td>17.3</td><td>11.3</td><td>16.0</td></tr>
-<tr class="group-avg"><th scope="row">Avg</th><td>17.0</td><td>18.2</td><td>15.3</td><td>15.0</td><td>17.5</td><td>17.2</td><td>17.8</td><td>16.2</td><td>16.8</td><td>18.0</td><td>18.2</td></tr>
-<tr class="group-avg"><th rowspan="1" scope="rowgroup">All</th><th scope="row">—</th><td>31.7</td><td>40.4</td><td>44.3</td><td>44.6</td><td>41.2</td><td>37.6</td><td>54.3</td><td>22.0</td><td>21.9</td><td>35.5</td><td>40.9</td></tr>
+<tr><th rowspan="4" scope="rowgroup">BinFill</th><th scope="row">E</th><td>80.7</td><td>78.0</td><td>80.7</td><td>86.7</td><td>85.3</td><td>82.7</td><td><strong>92.7</strong></td><td>76.0</td><td>59.3</td><td>85.3</td><td>88.0</td></tr>
+<tr><th scope="row">M</th><td>57.3</td><td>52.7</td><td>68.0</td><td>62.0</td><td>62.7</td><td>52.7</td><td><strong>86.7</strong></td><td>25.3</td><td>13.3</td><td>46.0</td><td>50.7</td></tr>
+<tr><th scope="row">H</th><td>16.0</td><td>23.3</td><td>22.7</td><td>30.0</td><td>20.7</td><td>18.0</td><td><strong>38.7</strong></td><td>8.0</td><td>4.0</td><td>11.3</td><td>21.3</td></tr>
+<tr class="group-avg"><th scope="row">Avg</th><td>51.3</td><td>51.3</td><td>57.1</td><td>59.6</td><td>56.2</td><td>51.1</td><td><strong>72.7</strong></td><td>36.4</td><td>25.6</td><td>47.6</td><td>53.3</td></tr>
+<tr><th rowspan="5" scope="rowgroup">Route<br>Stick</th><th scope="row">E</th><td>84.0</td><td>96.7</td><td><strong>100.0</strong></td><td>98.7</td><td>94.0</td><td>95.3</td><td><strong>100.0</strong></td><td>28.7</td><td>62.0</td><td>96.0</td><td>83.3</td></tr>
+<tr><th scope="row">M</th><td>44.7</td><td>88.0</td><td>95.3</td><td><strong>99.3</strong></td><td>94.0</td><td>87.3</td><td>94.7</td><td>16.7</td><td>42.0</td><td>74.0</td><td>84.0</td></tr>
+<tr><th scope="row">H</th><td>17.3</td><td>58.0</td><td>70.0</td><td>82.7</td><td>51.3</td><td>44.7</td><td><strong>84.7</strong></td><td>7.3</td><td>9.3</td><td>48.7</td><td>60.0</td></tr>
+<tr><th scope="row">XH</th><td>0.7</td><td>5.3</td><td>38.0</td><td>28.0</td><td>20.0</td><td>3.3</td><td><strong>56.0</strong></td><td>0.0</td><td>0.0</td><td>4.7</td><td>18.0</td></tr>
+<tr class="group-avg"><th scope="row">Avg</th><td>36.7</td><td>62.0</td><td>75.8</td><td>77.2</td><td>64.8</td><td>57.7</td><td><strong>83.8</strong></td><td>13.2</td><td>28.3</td><td>55.8</td><td>61.3</td></tr>
+<tr><th rowspan="4" scope="rowgroup">Video<br>Repick</th><th scope="row">E</th><td>24.0</td><td>27.3</td><td>30.0</td><td>19.3</td><td>22.7</td><td>24.0</td><td><strong>48.7</strong></td><td>33.3</td><td>22.0</td><td>25.3</td><td>34.0</td></tr>
+<tr><th scope="row">M</th><td>28.0</td><td>32.7</td><td>30.7</td><td>26.7</td><td>30.0</td><td>24.7</td><td><strong>36.7</strong></td><td>24.0</td><td>11.3</td><td>14.7</td><td>28.0</td></tr>
+<tr><th scope="row">XH</th><td>22.7</td><td>31.3</td><td>24.0</td><td>31.3</td><td>26.0</td><td>24.7</td><td><strong>50.0</strong></td><td>24.0</td><td>16.0</td><td>19.3</td><td>32.7</td></tr>
+<tr class="group-avg"><th scope="row">Avg</th><td>24.9</td><td>30.4</td><td>28.2</td><td>25.8</td><td>26.2</td><td>24.4</td><td><strong>45.1</strong></td><td>27.1</td><td>16.4</td><td>19.8</td><td>31.6</td></tr>
+<tr><th rowspan="5" scope="rowgroup">Video<br>Unmask<br>Swap</th><th scope="row">E</th><td>18.0</td><td>23.3</td><td>16.0</td><td>24.0</td><td>22.7</td><td>22.0</td><td>16.0</td><td><strong>24.7</strong></td><td>20.0</td><td>22.0</td><td>23.3</td></tr>
+<tr><th scope="row">M</th><td>26.0</td><td>29.3</td><td>24.7</td><td>22.7</td><td>26.0</td><td>24.7</td><td><strong>31.3</strong></td><td>20.0</td><td>22.7</td><td>27.3</td><td>28.0</td></tr>
+<tr><th scope="row">H</th><td>6.7</td><td>7.3</td><td>6.7</td><td>4.0</td><td>7.3</td><td>10.0</td><td><strong>14.7</strong></td><td>10.0</td><td>7.3</td><td>11.3</td><td>5.3</td></tr>
+<tr><th scope="row">XH</th><td><strong>17.3</strong></td><td>12.7</td><td>14.0</td><td>9.3</td><td>14.0</td><td>12.0</td><td>9.3</td><td>10.0</td><td><strong>17.3</strong></td><td>11.3</td><td>16.0</td></tr>
+<tr class="group-avg"><th scope="row">Avg</th><td>17.0</td><td><strong>18.2</strong></td><td>15.3</td><td>15.0</td><td>17.5</td><td>17.2</td><td>17.8</td><td>16.2</td><td>16.8</td><td>18.0</td><td><strong>18.2</strong></td></tr>
+<tr class="group-avg"><th rowspan="1" scope="rowgroup">All</th><th scope="row">—</th><td>31.7</td><td>40.4</td><td>44.3</td><td>44.6</td><td>41.2</td><td>37.6</td><td><strong>54.3</strong></td><td>22.0</td><td>21.9</td><td>35.5</td><td>40.9</td></tr>
 </tbody>
 </table></div>
         <p class="footnote">Frame = FrameSamp, MM = MotionMEM, Native = NativeMEM (external recipe). Token budgets appear below method names. E to XH denote increasing difficulty.</p>

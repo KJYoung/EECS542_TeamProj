@@ -1,5 +1,6 @@
 """Convert the eight figure panels from the MotionMEM v1 source archive to SVG."""
 import argparse
+import re
 import shutil
 import subprocess
 import tarfile
@@ -18,6 +19,24 @@ FIGURES = {
 }
 
 
+# Trim only the white outer border of the two success plots in the v1 source.
+# Coordinates are PDF points and include axis labels, markers and legends.
+PLOT_BOUNDS = {
+    "memory-budget": (6, 0, 142, 114),
+    "difficulty": (6, 0, 142, 114),
+}
+
+
+def trim_plot(svg, bounds):
+    x, y, width, height = bounds
+    content = svg.read_text()
+    header = re.search(r"<svg\b[^>]*>", content).group()
+    for attr, value in {"viewBox": f"{x} {y} {width} {height}",
+                        "width": f"{width}pt", "height": f"{height}pt"}.items():
+        header = re.sub(rf' {attr}="[^"]*"', f' {attr}="{value}"', header)
+    svg.write_text(re.sub(r"<svg\b[^>]*>", header, content, count=1))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path, help="arXiv:2611.36715v1 TeX source archive")
@@ -30,7 +49,10 @@ def main():
             pdf = Path(temporary) / f"{name}.pdf"
             with archive.extractfile(f"figures/{original}.pdf") as src, pdf.open("wb") as dest:
                 shutil.copyfileobj(src, dest)
-            subprocess.run([args.pdftocairo, "-svg", str(pdf), str(out / f"{name}.svg")], check=True)
+            svg = out / f"{name}.svg"
+            subprocess.run([args.pdftocairo, "-svg", str(pdf), str(svg)], check=True)
+            if name in PLOT_BOUNDS:
+                trim_plot(svg, PLOT_BOUNDS[name])
 
 
 if __name__ == "__main__":
