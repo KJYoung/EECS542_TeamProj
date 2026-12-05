@@ -9,70 +9,89 @@
 <body>
 <article class="poster">
   <header>
-    <div class="mast"><strong>University of Michigan</strong><span>EECS 542 · Advanced Topics in Computer Vision · Fall 2026</span></div>
+    <div class="mast"><strong>University of Michigan</strong><span>EECS 542 · Advanced Topics in Computer Vision<br>Fall 2026</span></div>
     <h1>Decoding motion from a single video token</h1>
     <p class="authors">Sampan Chaudhuri, Hongze Fu, Xulang Guan, Junyoung Kim, and Byeongju Woo</p>
   </header>
   <main>
-    <div class="overview">
-      <section class="motivation">
-        <h2>Motivation</h2>
-        <p>A robot asked to replay a path can see the same endpoints in two demonstrations, yet pass the pillar on opposite sides. We test which details a vision-language-action policy could read from a single memory token.</p>
-      </section>
+    <div class="intro">
       <section class="method">
-        <h2>Method <span>Learning a motion token</span></h2>
-        <figure><img src="figures/window-method.svg" alt="A 33-frame window is encoded by a frozen Wan VAE into nine latent steps. A causal Transformer compresses them into one 768-dimensional token. During training, the token and anchor latent allow the decoder to reconstruct the eight later latents. For analysis, the encoder is frozen and a probe reads the token."></figure>
-        <p>The VAE encodes the first frame as an anchor and the next 32 in groups of four. A decoder learns to reconstruct the eight later latents from the anchor and token. We freeze this encoder for analysis.</p>
+        <h2>Encoding motion between snapshots</h2>
+        <figure><img src="figures/motionmem/two-stage.svg" alt="Stage one trains an encoder and decoder on video latents. Stage two feeds frame and motion tokens to the vision-language-action policy."></figure>
+        <p class="note"><b>Training.</b> A frozen video VAE maps 33 frames to nine latent steps. A causal Transformer summarizes them in one 768-D token. A decoder uses that token and the first step to reconstruct the next eight.</p>
+      </section>
+      <section class="memory">
+        <h2>How much history does the policy need?</h2>
+        <div class="triptych">
+          <figure><h3>Sampling the past</h3><img src="figures/motionmem/sparse-frames.svg" alt="Frame memory samples individual observations. Motion memory encodes a full window between samples."></figure>
+          <figure><h3>Memory budget</h3><img src="figures/motionmem/memory-budget.svg" alt="Frame-only success plateaus at 44.6%. MotionMEM reaches 54.3% at 672 tokens."></figure>
+          <figure><h3>Task difficulty</h3><img src="figures/motionmem/difficulty.svg" alt="Success by difficulty for frozen video features, an action-trained encoder, and MotionMEM."></figure>
+        </div>
+        <p class="note"><b>Deployment.</b> The π<sub>0.5</sub> vision-language-action policy uses 512 frame tokens and up to 160 motion tokens. With modulation, it succeeds on <b>54.3%</b> of trials across four tasks, versus <b>44.6%</b> with 4,096 frame tokens.</p>
       </section>
     </div>
 
-    <div class="analysis">
-      <section class="setup">
-        <h2>Experimental setup</h2>
-        <h3>Synthetic RouteStick</h3>
-        <p>One window contains one move. Two directions, two turns and two starting angles give <strong>eight motion types</strong>.</p>
-        <figure class="route"><img src="figures/route-study.svg" alt="Top-view sketches of clockwise and counterclockwise rightward moves, each at two starting angles."><figcaption>Rightward paths shown. Each can also run in reverse.</figcaption></figure>
-        <p>Across 200 episodes (12 moves each), every type occurs 300 times. Pillar layout, spacing and row orientation vary.</p>
-        <h3 class="section-break">Comparison features</h3>
-        <p>One 768-dimensional vector per window:</p>
-        <dl>
-          <div><dt>MotionMEM</dt><dd>Learned motion token.</dd></div>
-          <div><dt>Pooled Wan</dt><dd>Same video latents, pooled into four ordered time bins.</dd></div>
-          <div><dt>DINOv2</dt><dd>Eight frame embeddings averaged across time.</dd></div>
-        </dl>
-      </section>
-
-      <section class="latent">
+    <div class="analyses">
+      <section class="course">
         <h2>Latent structure</h2>
-        <h3>Unsupervised visualization</h3>
-        <p>We project the features from all <strong>2,400 windows</strong> into two dimensions with t-SNE, then color each point by the move it represents.</p>
-        <figure class="embedding"><img src="figures/embedding.svg" alt="Separate t-SNE maps for MotionMEM and pooled Wan with points colored by left or right travel and clockwise or counterclockwise rotation."><figcaption>Left and right moves separate in both maps. Clockwise (CW) and counterclockwise (CCW) turns form clearer groups in MotionMEM.</figcaption></figure>
-        <h3 class="section-break">Neighborhood check</h3>
-        <p>In the original feature space, the 20 nearest training windows vote on the motion type of each held-out move.</p>
-        <table class="neighbors"><caption>Eight-way nearest-neighbor accuracy</caption>
-          <thead><tr><th>MotionMEM</th><th>Pooled Wan</th><th>DINOv2</th></tr></thead>
-          <tbody><tr><td>70.1%</td><td>58.3%</td><td>21.3%</td></tr></tbody>
-        </table>
+        <p>On synthetic RouteStick, 200 episodes yield 2,400 moves, balanced over eight combinations of travel direction, turn and starting angle.</p>
+        <figure class="embedding"><img src="figures/embedding.svg" alt="Two separate t-SNE maps for all 2,400 windows, colored by direction and turn. Clockwise and counterclockwise turns separate more clearly in MotionMEM."><figcaption>Left and right travel separate in both t-SNE maps. Turns form clearer groups in MotionMEM.</figcaption></figure>
+        <h3>Probing a frozen token</h3>
+        <p class="note">Five episode-grouped folds cover the first 1,000 clips (84 episodes). Wan pools four time bins. DINOv2 averages eight frames.</p>
+        <table class="probes" aria-label="Out-of-fold motion classification accuracy in percent"><thead><tr><th>Accuracy (%)</th><th>MotionMEM</th><th>Wan</th><th>DINOv2</th></tr></thead>
+        <tbody><tr class="motionmem"><th>Eight-way · linear</th><td>90.3</td><td>75.1</td><td>24.5</td></tr><tr><th>Eight-way · 20-NN</th><td>70.1</td><td>58.3</td><td>21.3</td></tr><tr><th>Direction · linear</th><td>99.6</td><td>99.1</td><td>50.9</td></tr><tr><th>Turn · linear</th><td>91.1</td><td>87.5</td><td>51.0</td></tr><tr><th>Start angle · linear</th><td>91.6</td><td>76.2</td><td>58.8</td></tr></tbody></table>
+        <p class="note takeaway">The largest binary gain is on starting angle (<b>+15.4 points</b> over pooled Wan).</p>
       </section>
-
-      <section class="probes">
-        <h2>Supervised probing</h2>
-        <h3>Classifying a held-out move</h3>
-        <p>A linear classifier predicts the label from a frozen vector. Both readouts use the first 1,000 windows (84 episodes), split by episode into five folds.</p>
-        <figure class="accuracy"><img src="figures/probe.svg" alt="Eight-way linear probe accuracy is 90.3% for MotionMEM, 75.1% for pooled Wan, and 24.5% for DINOv2."><figcaption>Whiskers show 95% episode-bootstrap intervals. The dashed mark is chance (12.5%).</figcaption></figure>
-        <h3 class="section-break">Accuracy by motion factor</h3>
-        <table class="factors"><caption>Linear accuracy for each binary target</caption>
-          <thead><tr><th>Target</th><th>MotionMEM</th><th>Wan</th><th>DINOv2</th></tr></thead>
-          <tbody><tr><th>Direction</th><td>99.6%</td><td>99.1%</td><td>50.9%</td></tr>
-          <tr><th>Turn</th><td>91.1%</td><td>87.5%</td><td>51.0%</td></tr>
-          <tr><th>Start angle</th><td><strong>91.6%</strong></td><td>76.2%</td><td>58.8%</td></tr></tbody>
-        </table>
+      <section class="policy">
+        <h2>How the policy uses memory</h2>
+        <figure><img src="figures/motionmem/attention.svg" alt="Per-layer attention heatmaps for modulation and context injection on RouteStick."><figcaption><b>Attention.</b> Action tokens read motion directly under modulation. With context injection, frame and language tokens attend to motion.</figcaption></figure>
+        <figure><img src="figures/motionmem/token-swaps.svg" alt="RouteStick sub-goals after token replacement or zeroing, and observed versus predicted press-time shifts on StopCube."><figcaption><b>Token swaps.</b> At later RouteStick sub-goals, replacing a swing changes the turn to the donor’s in 87% of trials (Wan-1, 63%). On StopCube, donor speed shifts press timing.</figcaption></figure>
+        <figure><img src="figures/motionmem/policy-probes.svg" alt="RouteStick next-move probes by layer and difficulty, plus StopCube pass-count probes."><figcaption><b>Policy probes.</b> Four-way next-move accuracy peaks at 67% with MotionMEM and 55% with Wan-1. The right panel tests elapsed passes on StopCube.</figcaption></figure>
+      </section>
+      <section class="decoding">
+        <h2>Reconstructing the last frame</h2>
+        <figure><img src="figures/motionmem/decoded-events.svg" alt="Four examples compare the first frame, true last frame and decoded frame. A swapped object and motion direction are recovered, while an initially hidden object is lost."><figcaption>Each triplet shows the first frame, true last frame, and reconstruction from the first latent and token.</figcaption></figure>
+        <h3>Event recovery on held-out episodes</h3>
+        <p class="note">A test passes when the decoded region is closer to the true outcome than to a counterfactual.</p>
+        <table class="probes" aria-label="Forced-choice reconstruction pass rate in percent"><thead><tr><th>Event</th><th><i>n</i></th><th>Token</th><th>VAE</th><th>First frame</th></tr></thead>
+        <tbody><tr><th>Hidden mid-window</th><td>79</td><td>93.7</td><td>100</td><td>100</td></tr><tr><th>Hidden at start</th><td>203</td><td>24.6</td><td>100</td><td>—*</td></tr><tr><th>Objects stay separate</th><td>54</td><td>100</td><td>100</td><td>92.6</td></tr><tr><th>Motion direction</th><td>579</td><td>100</td><td>100</td><td>0</td></tr></tbody></table>
+        <p class="fine">Pass rate (%). VAE decodes the true last latent. *Arm occlusion.</p>
+        <p class="note takeaway">The decoder recovers motion direction in <b>579 of 579</b> windows. It recovers an object hidden at the start in only <b>24.6%</b> of cases.</p>
       </section>
     </div>
-    <section class="discussion">
-      <h2>Interpretation</h2>
-      <p>Both video features preserve travel direction. The largest linear-probe gain over pooled Wan is in <strong>start angle (+15.4 percentage points)</strong>, the distinction between a shallow path and a wide arc. A separate test of policy use would swap tokens between opposite turns and measure the robot’s replayed path.</p>
-    </section>
+
+    <div class="benchmarks">
+      <section class="performance">
+        <div class="benchmark-title">
+          <h2>Policy success on RoboMME</h2>
+          <p class="credit">MotionMEM artwork by Fu et al. · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+        </div>
+        <h3>Four motion-centric tasks <span>Success (%) across 700 episodes · mean over three evaluation seeds</span></h3>
+        <div class="scroll"><table class="matrix" aria-label="Success on the four motion-centric tasks">
+<thead><tr><th colspan="2"></th><th scope="colgroup" colspan="4">BinFill</th><th scope="colgroup" colspan="5">RouteStick</th><th scope="colgroup" colspan="4">VideoRepick</th><th scope="colgroup" colspan="5">VideoUnmaskSwap</th><th scope="colgroup" colspan="1">All</th></tr>
+<tr><th scope="col">Memory</th><th scope="col">Tokens</th><th scope="col">E</th><th scope="col">M</th><th scope="col">H</th><th scope="col">Avg</th><th scope="col">E</th><th scope="col">M</th><th scope="col">H</th><th scope="col">XH</th><th scope="col">Avg</th><th scope="col">E</th><th scope="col">M</th><th scope="col">XH</th><th scope="col">Avg</th><th scope="col">E</th><th scope="col">M</th><th scope="col">H</th><th scope="col">XH</th><th scope="col">Avg</th><th scope="col">All</th></tr></thead>
+<tbody><tr><th scope="row">FrameSamp · M</th><td>512</td><td>80.7</td><td>57.3</td><td>16.0</td><td>51.3</td><td>84.0</td><td>44.7</td><td>17.3</td><td>0.7</td><td>36.7</td><td>24.0</td><td>28.0</td><td>22.7</td><td>24.9</td><td>18.0</td><td>26.0</td><td>6.7</td><td>17.3</td><td>17.0</td><td>31.7</td></tr>
+<tr><th scope="row">FrameSamp · M</th><td>1024</td><td>78.0</td><td>52.7</td><td>23.3</td><td>51.3</td><td>96.7</td><td>88.0</td><td>58.0</td><td>5.3</td><td>62.0</td><td>27.3</td><td>32.7</td><td>31.3</td><td>30.4</td><td>23.3</td><td>29.3</td><td>7.3</td><td>12.7</td><td>18.2</td><td>40.4</td></tr>
+<tr><th scope="row">FrameSamp · M</th><td>2048</td><td>80.7</td><td>68.0</td><td>22.7</td><td>57.1</td><td>100.0</td><td>95.3</td><td>70.0</td><td>38.0</td><td>75.8</td><td>30.0</td><td>30.7</td><td>24.0</td><td>28.2</td><td>16.0</td><td>24.7</td><td>6.7</td><td>14.0</td><td>15.3</td><td>44.3</td></tr>
+<tr><th scope="row">FrameSamp · M</th><td>4096</td><td>86.7</td><td>62.0</td><td>30.0</td><td>59.6</td><td>98.7</td><td>99.3</td><td>82.7</td><td>28.0</td><td>77.2</td><td>19.3</td><td>26.7</td><td>31.3</td><td>25.8</td><td>24.0</td><td>22.7</td><td>4.0</td><td>9.3</td><td>15.0</td><td>44.6</td></tr>
+<tr><th scope="row">Wan-1 · M</th><td>512+160</td><td>85.3</td><td>62.7</td><td>20.7</td><td>56.2</td><td>94.0</td><td>94.0</td><td>51.3</td><td>20.0</td><td>64.8</td><td>22.7</td><td>30.0</td><td>26.0</td><td>26.2</td><td>22.7</td><td>26.0</td><td>7.3</td><td>14.0</td><td>17.5</td><td>41.2</td></tr>
+<tr><th scope="row">Wan-9 · M</th><td>512+720</td><td>82.7</td><td>52.7</td><td>18.0</td><td>51.1</td><td>95.3</td><td>87.3</td><td>44.7</td><td>3.3</td><td>57.7</td><td>24.0</td><td>24.7</td><td>24.7</td><td>24.4</td><td>22.0</td><td>24.7</td><td>10.0</td><td>12.0</td><td>17.2</td><td>37.6</td></tr>
+<tr><th scope="row">E2E-Enc · M</th><td>512+160</td><td>88.7</td><td>72.7</td><td>32.0</td><td>64.4</td><td>98.7</td><td>96.7</td><td>85.3</td><td>46.0</td><td>81.7</td><td>30.0</td><td>16.7</td><td>40.0</td><td>28.9</td><td>32.0</td><td>25.3</td><td>6.0</td><td>8.0</td><td>17.8</td><td>48.4</td></tr>
+<tr class="motionmem"><th scope="row">MotionMEM · M</th><td>512+160</td><td>92.7</td><td>86.7</td><td>38.7</td><td>72.7</td><td>100.0</td><td>94.7</td><td>84.7</td><td>56.0</td><td>83.8</td><td>48.7</td><td>36.7</td><td>50.0</td><td>45.1</td><td>16.0</td><td>31.3</td><td>14.7</td><td>9.3</td><td>17.8</td><td>54.3</td></tr>
+<tr class="switch"><th scope="row">FrameSamp · C</th><td>512</td><td>76.0</td><td>25.3</td><td>8.0</td><td>36.4</td><td>28.7</td><td>16.7</td><td>7.3</td><td>0.0</td><td>13.2</td><td>33.3</td><td>24.0</td><td>24.0</td><td>27.1</td><td>24.7</td><td>20.0</td><td>10.0</td><td>10.0</td><td>16.2</td><td>22.0</td></tr>
+<tr><th scope="row">FrameSamp · C</th><td>1024</td><td>59.3</td><td>13.3</td><td>4.0</td><td>25.6</td><td>62.0</td><td>42.0</td><td>9.3</td><td>0.0</td><td>28.3</td><td>22.0</td><td>11.3</td><td>16.0</td><td>16.4</td><td>20.0</td><td>22.7</td><td>7.3</td><td>17.3</td><td>16.8</td><td>21.9</td></tr>
+<tr class="motionmem"><th scope="row">MotionMEM · C</th><td>512+160</td><td>85.3</td><td>46.0</td><td>11.3</td><td>47.6</td><td>96.0</td><td>74.0</td><td>48.7</td><td>4.7</td><td>55.8</td><td>25.3</td><td>14.7</td><td>19.3</td><td>19.8</td><td>22.0</td><td>27.3</td><td>11.3</td><td>11.3</td><td>18.0</td><td>35.5</td></tr>
+<tr><th scope="row">NativeMEM · ext.</th><td>–</td><td>88.0</td><td>50.7</td><td>21.3</td><td>53.3</td><td>83.3</td><td>84.0</td><td>60.0</td><td>18.0</td><td>61.3</td><td>34.0</td><td>28.0</td><td>32.7</td><td>31.6</td><td>23.3</td><td>28.0</td><td>5.3</td><td>16.0</td><td>18.2</td><td>40.9</td></tr></tbody></table></div>
+        <p class="fine">M = modulation of the action expert. C = memory in the policy context. NativeMEM is an external comparison with its own training recipe. E / M / H / XH denote increasing difficulty.</p>
+        <h3>Sixteen general memory tasks <span>37.3% overall with MotionMEM vs. 32.2% with 1,024 frame tokens · mean over three model seeds · context injection</span></h3>
+        <div class="scroll"><table class="matrix" aria-label="Success on the 16 RoboMME tasks">
+<thead><tr><th colspan="2"></th><th scope="colgroup" colspan="5">Counting</th><th scope="colgroup" colspan="5">Permanence</th><th scope="colgroup" colspan="5">Reference</th><th scope="colgroup" colspan="5">Imitation</th><th scope="colgroup" colspan="1">All</th></tr>
+<tr><th scope="col">Memory</th><th scope="col">Tokens</th><th scope="col">Bin<br>Fill</th><th scope="col">Pick<br>Xtimes</th><th scope="col">Swing<br>Xtimes</th><th scope="col">Stop<br>Cube</th><th scope="col">Avg</th><th scope="col">Video<br>Umsk</th><th scope="col">Button<br>Umsk</th><th scope="col">Video<br>UmskS</th><th scope="col">Button<br>UmskS</th><th scope="col">Avg</th><th scope="col">Pick<br>HighL</th><th scope="col">Video<br>Repick</th><th scope="col">Video<br>PlcBtn</th><th scope="col">Video<br>PlcOrd</th><th scope="col">Avg</th><th scope="col">Move<br>Cube</th><th scope="col">Insert<br>Peg</th><th scope="col">Pattern<br>Lock</th><th scope="col">Route<br>Stick</th><th scope="col">Avg</th><th scope="col">All</th></tr></thead>
+<tbody><tr><th scope="row">FrameSamp</th><td>512</td><td>39.3</td><td>61.3</td><td>80.7</td><td>23.3</td><td>51.2</td><td>31.3</td><td>25.3</td><td>22.7</td><td>20.7</td><td>25.0</td><td>18.7</td><td>21.3</td><td>22.0</td><td>17.3</td><td>19.8</td><td>81.3</td><td>0.7</td><td>20.7</td><td>5.3</td><td>27.0</td><td>30.8</td></tr>
+<tr><th scope="row">FrameSamp</th><td>1024</td><td>20.7</td><td>56.7</td><td>80.0</td><td>42.0</td><td>49.8</td><td>26.0</td><td>29.3</td><td>26.0</td><td>20.0</td><td>25.3</td><td>21.3</td><td>18.7</td><td>25.3</td><td>27.3</td><td>23.2</td><td>82.0</td><td>2.0</td><td>22.0</td><td>15.3</td><td>30.3</td><td>32.2</td></tr>
+<tr class="motionmem"><th scope="row">MotionMEM</th><td>512+160</td><td>34.7</td><td>53.3</td><td>83.3</td><td>43.3</td><td>53.7</td><td>33.3</td><td>30.0</td><td>37.3</td><td>27.3</td><td>32.0</td><td>20.0</td><td>22.7</td><td>36.0</td><td>28.0</td><td>26.7</td><td>82.7</td><td>2.0</td><td>32.7</td><td>30.7</td><td>37.0</td><td>37.3</td></tr></tbody></table></div>
+      </section>
+    </div>
   </main>
 </article>
 </body>
