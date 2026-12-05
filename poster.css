@@ -8,36 +8,58 @@
 }
 * { box-sizing: border-box }
 body { margin: 0; background: #e3e5e8 }
-.poster { width: 100rem; min-height: 75rem; margin: auto; padding: 1.05rem 1.35rem .58rem; background: white }
+.poster { width: 100rem; min-height: 75rem; margin: auto; padding: .8rem 1.35rem 7.5rem; background: white }
 h1, h2, h3, p, figure { margin: 0 }
-.masthead { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding: 0 .27rem .87rem }
-h1 { font-size: 3.58rem; font-weight: 750; line-height: 1.03; letter-spacing: -.048em; color: #0c0e10 }
-.authors { margin: .43rem 0 .24rem; font-size: 1.23rem; line-height: 1.12; font-weight: 700 }
+.masthead { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding: 0 .27rem .56rem }
+h1 { font-size: 2.37rem; font-weight: 750; line-height: 1.03; letter-spacing: -.048em; color: #0c0e10 }
+.authors { margin: .34rem 0 .17rem; font-size: 1.23rem; line-height: 1.12; font-weight: 700 }
 .affiliation { font-size: .87rem }
 .university-logo { width: 5.25rem; height: auto }
-.columns { display: grid; grid-template-columns: minmax(0, 23fr) minmax(0, 41fr) minmax(0, 36fr); align-items: start; gap: 1.05rem }
+.columns { display: grid; grid-template-columns: minmax(0, 28.5fr) minmax(0, 39fr) minmax(0, 32.5fr); align-items: start; gap: 1.05rem }
 .column { min-width: 0 }
-.column > section + section { margin-top: .86rem }
+.column > section + section { margin-top: 1.15rem }
 h2 { background: var(--navy); color: white; text-align: center; font-size: 1.46rem; font-weight: 700; letter-spacing: -.026em; line-height: 1.1; padding: .28rem .25rem .33rem; margin-bottom: .55rem }
 h3 { font-size: 1.04rem; line-height: 1.14; font-weight: 700; margin: .5rem 0 .24rem }
 p { font-size: .96rem; line-height: 1.29 }
 figure img { display: block; width: 100%; height: auto; object-fit: contain }
 figcaption { font-size: .84rem; line-height: 1.23; color: var(--muted); margin-top: .23rem }
 figcaption b { color: var(--ink) }
-.context figure { margin: .49rem 0 }
+.context figure { margin: .25rem 0 }
 .context .lead { font-size: 1.07rem; letter-spacing: -.012em }
-.context section:first-child > figure img { max-height: 11.25rem }
-.pair { display: grid; gap: .25rem; grid-template-columns: repeat(2, minmax(0, 1fr)) }
-.pair figure { margin: .12rem 0 .5rem }
-.pair figcaption { font-size: .71rem; color: var(--ink); text-align: center; margin-top: .12rem; font-weight: 700 }
-.latent figure + p { margin-top: .5rem }
+.memory-examples { display: grid; grid-template-columns: 1.18fr 1fr 1fr; gap: .27rem; align-items: end }
+.context .memory-examples figure { margin: .2rem 0 .2rem }
+.memory-examples figcaption { font-size: .66rem; line-height: 1.15; text-align: center; margin-top: .10rem; font-weight: 700 }
+.embedding-layout { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem }
+.motion-key { border-left: .045rem solid #bfc7cf; padding-left: .43rem; color: var(--ink); font-size: .8rem; line-height: 1.19 }
+.motion-key b { font-size: .8rem }
+.motion-key div + div { margin-top: .52rem }
+.motion-key ul { list-style: none; margin: .15rem 0 0; padding: 0 }
+.motion-key li { display: flex; align-items: center; gap: .26rem; margin-top: .12rem }
+.motion-key i { width: .48rem; height: .48rem; border-radius: 50% }
+.motion-key .left-cw { background: #2f65a7 }
+.motion-key .left-ccw { background: #00827d }
+.motion-key .right-cw { background: #ad4436 }
+.motion-key .right-ccw { background: #dc8b16 }
+.latent-readouts h3 { font-size: .95rem; margin: .30rem 0 .14rem }
+.latent-readouts p { font-size: .75rem; line-height: 1.2; color: var(--muted) }
+.probe-key { display: flex; gap: .72rem; align-items: center; list-style: none; padding: 0; margin: .32rem 0 .22rem }
+.probe-key li { display: flex; align-items: center; gap: .2rem; font-size: .72rem; color: var(--ink) }
+.probe-key i { width: .54rem; height: .36rem }
+.probe-key .motionmem { background: #216a9b }
+.probe-key .wan { background: #c7671c }
+.probe-key .dino { background: #368055 }
+.probe-panels { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; margin-bottom: .22rem }
+.context .probe-panels figure { margin: 0 }
+.probe-panels h4 { font-size: .86rem; line-height: 1.1; margin: .08rem 0 .12rem }
+.probe-panels h4 span { font-weight: 400 }
+.latent-readouts table { margin: .23rem 0 }
 .stage-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: .32rem }
 .stage-notes p { font-size: .86rem; line-height: 1.22 }
-.policy figure { display: grid; grid-template-columns: minmax(0, 2.9fr) minmax(0, 1fr); align-items: center; gap: .75rem }
-.policy figure + figure { border-top: .04rem solid #d1d5d8; margin-top: .45rem; padding-top: .45rem }
-.policy figcaption, .decode figcaption { font-size: .79rem; line-height: 1.23 }
-.policy figcaption b { display: block; margin-bottom: .15rem }
-.decode figure { display: grid; grid-template-columns: minmax(0, 2.45fr) minmax(0, 1fr); gap: .82rem; align-items: center }
+.policy figure { margin: .36rem 0 0 }
+.policy figure img { width: 95%; margin-inline: auto }
+.policy figure + figure { margin-top: .39rem; padding-top: .35rem; border-top: .045rem solid #cbd0d5 }
+.policy figcaption { font-size: .85rem; line-height: 1.21; margin-top: .19rem }
+.decode figcaption { font-size: .82rem; line-height: 1.23; margin-top: .38rem }
 .results h2 { margin-bottom: .42rem }
 .results h3 { font-size: 1.03rem; margin: .32rem 0 .14rem }
 .results .legend { font-size: .76rem; color: var(--muted); line-height: 1.18; margin-bottom: .3rem }
@@ -45,32 +67,27 @@ figcaption b { color: var(--ink) }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums lining-nums; border-block: .065rem solid #353a3e }
 th, td { text-align: right; vertical-align: middle }
 th:first-child { text-align: left }
-thead th { font-weight: 700 }
+th { font-weight: 400 }
 thead { border-bottom: .045rem solid #434951 }
 .matrix { font: .72rem/1.12 Georgia, "Times New Roman", serif }
 .matrix th, .matrix td { padding: .065rem .11rem; white-space: nowrap }
-.matrix tbody th, .probes tbody th { font-weight: 400 }
 .matrix:not(.tiers) td:nth-child(2), .matrix:not(.tiers) thead tr:last-child th:nth-child(2) { text-align: left }
 .matrix .groups th { text-align: center; border-bottom: .035rem solid var(--rule) }
 .tiers { font-size: .70rem; line-height: 1.09 }
-.tiers td, .tiers th { padding: .046rem .08rem }
+.tiers td, .tiers th { padding: .23rem .08rem }
 .tiers thead tr:last-child th { vertical-align: top; text-align: right }
 .tiers thead tr:last-child th:nth-child(-n+2) { text-align: left }
 .tiers thead span { display: block; font-size: .9em; font-weight: 400 }
-.tiers [scope="rowgroup"] { white-space: normal; max-width: 3.25rem; text-align: left; vertical-align: top; font-weight: 700 }
+.tiers [scope="rowgroup"] { white-space: normal; max-width: 3.25rem; text-align: left; vertical-align: top }
 .tiers [scope="row"] { text-align: left }
 .tiers tbody tr:has([scope="rowgroup"]) > * { border-top: .045rem solid var(--rule) }
 .tiers .group-avg { background: #f2f3f5 }
-.tiers .group-avg > * { font-weight: 700 }
 .tiers th:nth-last-child(5), .tiers td:nth-last-child(5), .tiers th:nth-last-child(2), .tiers td:nth-last-child(2) { color: #00274c }
 .tiers .groups th { color: var(--ink) }
 .matrix .motionmem, .probes .motionmem { background: #f2f3f5 }
-.matrix .motionmem th, .matrix .motionmem td:last-child { font-weight: 700 }
-.probes { font-size: .81rem; line-height: 1.17 }
-.probes td, .probes th { padding: .105rem .25rem }
-.footnote, .credit { font-size: .7rem; line-height: 1.22; color: var(--muted); margin: .27rem 0 .48rem }
-.credit { font-size: .64rem; margin: .24rem 0 0; text-align: right }
-.credit a { color: inherit }
+.probes { font-size: .73rem; line-height: 1.13 }
+.probes td, .probes th { padding: .085rem .18rem }
+.footnote { font-size: .7rem; line-height: 1.22; color: var(--muted); margin: .27rem 0 .48rem }
 @page { size: 40in 30in; margin: 0 }
 @media print {
   :root { font-size: .4in }
@@ -87,9 +104,11 @@ thead { border-bottom: .045rem solid #434951 }
   .university-logo { width: 2.6rem }
   .columns { display: block }
   .column + .column, .column > section + section { margin-top: 1.2rem }
-  .context section:first-child > figure img { max-height: 15rem }
-  .policy figure, .decode figure { display: block }
-  .policy figcaption b { display: inline }
+  .memory-examples { grid-template-columns: 1fr 1fr }
+  .memory-examples figure:first-child { grid-column: 1 / -1; width: 72%; margin-inline: auto }
+  .probe-panels { grid-template-columns: 1fr }
+  .probe-panels h4 { font-size: 1rem }
+  .latent-readouts p, .probes { font-size: .83rem }
   .stage-notes { grid-template-columns: 1fr; gap: .45rem }
   .table-wrap { overflow-x: auto }
   .matrix { min-width: 32rem; font-size: .8rem }

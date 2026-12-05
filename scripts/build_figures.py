@@ -93,44 +93,38 @@ def embedding():
     pixels=rgb.load()
     palette={(31,119,180):"#2f65a7",(44,160,44):"#00827d",
              (214,39,40):"#ad4436",(255,127,14):"#dc8b16"}
-    labels=["Left · CW","Left · CCW","Right · CW","Right · CCW"]
-    p=[]
-    for side,name in enumerate(["MotionMEM","Pooled Wan"]):
-        xp=side*346
-        p += [text(xp+158,24,name,19,INK,700,"middle")]
-        marks={c:[] for c in palette}
-        # Remove only neutral frame/title and colour-key swatches, retaining
-        # the visible coloured plot marks; no raw coordinates are inferred.
-        x0=side*704
-        for y in range(12,695):
-            row=[]
-            for x in range(x0+12,x0+692):
-                color=pixels[x,y]
-                if 619<=y<=653 and any(low<=x<=low+29 for low in [365,539,731,910]):
-                    color=None
-                row.append(color if color in palette else None)
-            pos=12
-            for c,items in groupby(row):
-                n=sum(1 for _ in items)
-                if c is not None:
-                    marks[c].append(f'M{pos} {y}h{n}v1h-{n}z')
-                pos+=n
-        # Preserve the same scale on both axes, for both panels.
-        p.append(f'<g transform="translate({xp+26},26) scale(.39)">')
-        for c,d in marks.items():
-            assert d
-            p.append('<path fill="'+palette[c]+'" d="'+" ".join(d)+'"/>')
-        p.append("</g>")
-    for i,(c,l) in enumerate(zip(palette.values(),labels)):
-        x=35+i*166
-        p += [dot(x,310,5.5,c),text(x+12,316,l,16,INK)]
-    save("embedding",677,324,"Separate t-SNE embeddings, coloured by direction and turn",p)
+    # Source-pixel bounds shared by both maps. Keep all data marks and
+    # crop the neutral frame, original titles and original legend below.
+    left, top, right, bottom = 25, 82, 679, 596
+    width, height = right - left, bottom - top
+    gap, padding, heading = 22, 4, 62
+    parts = []
+    for side, name in enumerate(("MotionMEM", "Pooled Wan")):
+        x_offset = padding + side * (width + gap)
+        parts.append(text(x_offset + width / 2, 43, name, 48, INK, 700, "middle"))
+        marks = {color: [] for color in palette}
+        for y in range(top, bottom):
+            row = (pixels[side * 704 + x, y] for x in range(left, right))
+            x = left
+            for color, run in groupby(row):
+                length = sum(1 for _ in run)
+                if color in marks:
+                    marks[color].append(f"M{x} {y}h{length}v1h-{length}z")
+                x += length
+        parts.append(f'<g transform="translate({x_offset - left},{heading - top})">')
+        for color, runs in marks.items():
+            parts.append(f'<path fill="{palette[color]}" d="{" ".join(runs)}"/>')
+        parts.append("</g>")
+    save("embedding", 2 * (width + padding) + gap, height + heading + padding,
+         "MotionMEM and pooled Wan t-SNE maps of the same motion windows", parts)
+
 
 def probe():
     p = []
     x0, x1 = 0, 349
     def axis(v): return x0+(x1-x0)*v/100
-    rows = list(csv.DictReader((IN/"probes.csv").read_text().splitlines()))
+    rows = [row for row in csv.DictReader((IN/"probes.csv").read_text().splitlines())
+            if row["target"] == "Eight-way"]
     for i,row in enumerate(rows):
         y = 22+i*54
         lo,z,hi = [float(row[k]) for k in ("linear_lo","linear","linear_hi")]
@@ -143,8 +137,41 @@ def probe():
           text(x1/2,180,"Accuracy (%)",15,MUTED,400,"middle"),text(x1,180,"100",15,MUTED,400,"end")]
     save("probe",350,184,"Eight-way linear probe with 95% episode-bootstrap intervals",p)
 
+def probe_charts():
+    # The paired panels share axis bounds, colors and the ordering of features.
+    colors = {"MotionMEM": "#216a9b", "Pooled Wan": "#c7671c", "DINOv2": "#368055"}
+    targets = ("Eight-way", "Direction", "Turn", "Start angle")
+    with (IN / "probes.csv").open() as stream:
+        rows = {(row["target"], row["feature"]): row for row in csv.DictReader(stream)}
+    x0, x1 = 59, 240
+    def axis(percent):
+        return x0 + (x1 - x0) * percent / 100
+
+    for field, title in (("knn", "20-neighbor accuracy"), ("linear", "Linear probe accuracy")):
+        parts = []
+        for tick in (0, 50, 100):
+            x = axis(tick)
+            parts.extend([path(f"M{x} 17V185", RULE, .8), text(x, 12, str(tick), 12, MUTED, align="middle")])
+        for group, target in enumerate(targets):
+            top = 20 + 43 * group
+            parts.append(text(0, top + 20, target, 11.6, INK, 600))
+            for band, (feature, color) in enumerate(colors.items()):
+                row = rows[target, feature]
+                value, low, high = (float(row[key]) for key in (field, field + "_lo", field + "_hi"))
+                assert 0 <= low <= value <= high <= 100
+                y = top + 12 * band
+                lower, upper = axis(low), axis(high)
+                parts.append(f"<g><title>{feature}, {target}: {value:.1f}% (95% CI {low:.1f}–{high:.1f})</title>")
+                parts.append(rect(x0, y, axis(value) - x0, 8, color))
+                parts.append(path(f"M{lower} {y+4}H{upper} M{lower} {y+1}v6 M{upper} {y+1}v6", INK, 1.05))
+                parts.append(text(277, y+8, f"{value:.1f}", 11.8, INK, align="end"))
+                parts.append("</g>")
+        save("probe-" + field, 280, 186, title + " on four synthetic RouteStick targets", parts)
+
+
 if __name__ == "__main__":
     routes()
     window_method()
     embedding()
     probe()
+    probe_charts()

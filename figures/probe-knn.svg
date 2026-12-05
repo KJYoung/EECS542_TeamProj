@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="186" viewBox="0 0 280 186" font-family="Arial, Helvetica, sans-serif" role="img"><title>20-neighbor accuracy on four synthetic RouteStick targets</title>
+<path d="M59.0 17V185" fill="none" stroke="#c3cfd2" stroke-width="0.8" />
+<text x="59.0" y="12" fill="#486072" font-size="12" font-weight="400" text-anchor="middle">0</text>
+<path d="M149.5 17V185" fill="none" stroke="#c3cfd2" stroke-width="0.8" />
+<text x="149.5" y="12" fill="#486072" font-size="12" font-weight="400" text-anchor="middle">50</text>
+<path d="M240.0 17V185" fill="none" stroke="#c3cfd2" stroke-width="0.8" />
+<text x="240.0" y="12" fill="#486072" font-size="12" font-weight="400" text-anchor="middle">100</text>
+<text x="0" y="40" fill="#102d43" font-size="11.6" font-weight="600" text-anchor="start">Eight-way</text>
+<g><title>MotionMEM, Eight-way: 70.1% (95% CI 67.3–73.3)</title>
+<rect x="59" y="20" width="126.88099999999997" height="8" fill="#216a9b"/>
+<path d="M180.813 24H191.673 M180.813 21v6 M191.673 21v6" fill="none" stroke="#102d43" stroke-width="1.05" />
+<text x="277" y="28" fill="#102d43" font-size="11.8" font-weight="400" text-anchor="end">70.1</text>
+</g>
+<g><title>Pooled Wan, Eight-way: 58.3% (95% CI 54.9–61.8)</title>
+<rect x="59" y="32" width="105.523" height="8" fill="#c7671c"/>
+<path d="M158.369 36H170.858 M158.369 33v6 M170.858 33v6" fill="none" stroke="#102d43" stroke-width="1.05" />
+<text x="277" y="40" fill="#102d43" font-size="11.8" font-weight="400" text-anchor="end">58.3</text>
+</g>
+<g><title>DINOv2, Eight-way: 21.3% (95% CI 18.7–24.4)</title>
+<rect x="59" y="44" width="38.553" height="8" fill="#368055"/>
+<path d="M92.84700000000001 48H103.16399999999999 M92.84700000000001 45v6 M103.16399999999999 45v6" fill="none" stroke="#102d43" stroke-width="1.05" />
+<text x="277" y="52" fill="#102d43" font-size="11.8" font-weight="400" text-anchor="end">21.3</text>
+</g>
+<text x="0" y="83" fill="#102d43" font-size="11.6" font-weight="600" text-anchor="start">Direction</text>
+<g><title>MotionMEM, Direction: 100.0% (95% CI 100.0–100.0)</title>
+<rect x="59" y="63" width="181.0" height="8" fill="#216a9b"/>
+<path d="M240.0 67H240.0 M240.0 64v6 M240.0 64v6" fill="none" stroke="#102d43" stroke-width="1.05" />
+<text x="277" y="71" fill="#102d43" font-size="11.8" font-weight="400" text-anchor="end">100.0</text>
+</g>
+<g><title>Pooled Wan, Direction: 99.4% (95% CI 98.6–100.0)</title>
+<rect x="59" y="75" width="179.91400000000002" height="8" fill="#c7671c"/>
+<path d="M237.46599999999998 79H240.0 M237.46599999999998 76v6 M240.0 76v6" fill="none" stroke="#102d43" stroke-width="1.05" />
+<text x="277" y="83" fill="#102d43" font-size="11.8" font-weight="400" text-anchor="end">99.4</text>
+</g>
+<g><title>DINOv2, Direction: 51.5% (95% CI 49.3–53.8)</title>
+<rect x="59" y="87" width="93.215" height="8" fill="#368055"/>
+<path d="M148.233 91H156.378 M148.233 88v6 M156.378 88v6" fill="none" stroke="#102d43" stroke-width="1.05" />
+<text x="277" y="95" fill="#102d43" font-size="11.8" font-weight="400" text-anchor="end">51.5</text>
+</g>
+<text x="0" y="126" fill="#102d43" font-size="11.6" font-weight="600" text-anchor="start">Turn</text>
+<g><title>MotionMEM, Turn: 99.7% (95% CI 99.3–100.0)</title>
+<rect x="59" y="106" width="180.457" height="8" fill="#216a9b"/>
+<path d="M238.733 110H240.0 M238.733 107v6 M240.0 107v6" fill="none" stroke="#102d43" stroke-width="1.05" />
+<text x="277" y="114" fill="#102d43" font-size="11.8" font-weight="400" text-anchor="end">99.7</text>
+</g>
+<g><title>Pooled Wan, Turn: 94.6% (95% CI 92.5–96.6)</title>
+<rect x="59" y="118" width="171.226" height="8" fill="#c7671c"/>
+<path d="M226.425 122H233.84599999999998 M226.425 119v6 M233.84599999999998 119v6" fill="none" stroke="#102d43" stroke-width="1.05" />
+<text x="277" y="126" fill="#102d43" font-size="11.8" font-weight="400" text-anchor="end">94.6</text>
+</g>
+<g><title>DINOv2, Turn: 50.0% (95% CI 47.4–52.7)</title>
+<rect x="59" y="130" width="90.5" height="8" fill="#368055"/>
+<path d="M144.79399999999998 134H154.387 M144.79399999999998 131v6 M154.387 131v6" fill="none" stroke="#102d43" stroke-width="1.05" />
+<text x="277" y="138" fill="#102d43" font-size="11.8" font-weight="400" text-anchor="end">50.0</text>
+</g>
+<text x="0" y="169" fill="#102d43" font-size="11.6" font-weight="600" text-anchor="start">Start angle</text>
+<g><title>MotionMEM, Start angle: 70.6% (95% CI 67.8–73.7)</title>
+<rect x="59" y="149" width="127.786" height="8" fill="#216a9b"/>
+<path d="M181.718 153H192.39700000000002 M181.718 150v6 M192.39700000000002 150v6" fill="none" stroke="#102d43" stroke-width="1.05" />
+<text x="277" y="157" fill="#102d43" font-size="11.8" font-weight="400" text-anchor="end">70.6</text>
+</g>
+<g><title>Pooled Wan, Start angle: 62.7% (95% CI 59.6–66.1)</title>
+<rect x="59" y="161" width="113.48700000000002" height="8" fill="#c7671c"/>
+<path d="M166.876 165H178.641 M166.876 162v6 M178.641 162v6" fill="none" stroke="#102d43" stroke-width="1.05" />
+<text x="277" y="169" fill="#102d43" font-size="11.8" font-weight="400" text-anchor="end">62.7</text>
+</g>
+<g><title>DINOv2, Start angle: 55.7% (95% CI 52.5–58.7)</title>
+<rect x="59" y="173" width="100.81700000000001" height="8" fill="#368055"/>
+<path d="M154.025 177H165.247 M154.025 174v6 M165.247 174v6" fill="none" stroke="#102d43" stroke-width="1.05" />
+<text x="277" y="181" fill="#102d43" font-size="11.8" font-weight="400" text-anchor="end">55.7</text>
+</g>
+</svg>

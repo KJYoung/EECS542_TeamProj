@@ -1,4 +1,13 @@
-feature,linear,linear_lo,linear_hi,knn,knn_lo,knn_hi
-MotionMEM,90.3,87.5,92.9,70.1,67.3,73.3
-Pooled Wan,75.1,71.6,78.5,58.3,54.9,61.8
-DINOv2,24.5,21.5,27.2,21.3,18.7,24.4
+target,feature,linear,linear_lo,linear_hi,knn,knn_lo,knn_hi
+Eight-way,MotionMEM,90.3,87.5,92.9,70.1,67.3,73.3
+Eight-way,Pooled Wan,75.1,71.6,78.5,58.3,54.9,61.8
+Eight-way,DINOv2,24.5,21.5,27.2,21.3,18.7,24.4
+Direction,MotionMEM,99.6,99.0,100.0,100.0,100.0,100.0
+Direction,Pooled Wan,99.1,97.9,99.8,99.4,98.6,100.0
+Direction,DINOv2,50.9,48.7,53.2,51.5,49.3,53.8
+Turn,MotionMEM,91.1,88.3,93.9,99.7,99.3,100.0
+Turn,Pooled Wan,87.5,83.9,90.5,94.6,92.5,96.6
+Turn,DINOv2,51.0,48.5,53.7,50.0,47.4,52.7
+Start angle,MotionMEM,91.6,89.9,93.4,70.6,67.8,73.7
+Start angle,Pooled Wan,76.2,72.7,79.6,62.7,59.6,66.1
+Start angle,DINOv2,58.8,56.0,61.6,55.7,52.5,58.7

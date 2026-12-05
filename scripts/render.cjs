@@ -18,7 +18,11 @@ const {pathToFileURL}=require('node:url');
     const size = await page.locator('.poster').boundingBox();
     if (Math.abs(size.width - 40*96) > 1 || Math.abs(size.height - 30*96) > 1)
       throw new Error('Poster exceeds the 40 × 30 inch print layout: ' + JSON.stringify(size));
-    console.log('Print canvas', size);
+    const content = await page.locator('main.columns').boundingBox();
+    const bottomGap = size.y + size.height - (content.y + content.height);
+    if (bottomGap < 3 * 96 - 0.5)
+      throw new Error('Content extends into the three-inch bottom margin');
+    console.log('Print canvas', size, 'bottom margin (inches)', bottomGap / 96);
     await page.pdf({path:path.join(output,'poster-40x30.pdf'),preferCSSPageSize:true,printBackground:true,displayHeaderFooter:false});
     await page.emulateMedia({media:'screen'});
     await page.setViewportSize({width:390,height:844});
