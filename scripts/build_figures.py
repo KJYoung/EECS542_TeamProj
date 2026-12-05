@@ -34,7 +34,7 @@ def save(name,w,h,title,parts):
     (OUT / (name + ".svg")).write_text(svg + "\n".join(parts) + "\n</svg>\n")
 
 def sampling_comparison():
-    source = ElementTree.parse(OUT / "motionmem" / "sparse-frames.svg")
+    source = ElementTree.parse(OUT / "panels" / "sparse-frames.svg")
     link = "{http://www.w3.org/1999/xlink}href"
     frames = {img.get("id"): img.get(link) for img in source.findall(".//{*}image")}
     parts = [text(0, 22, "Sampled frames → frame tokens", 21, INK, 700),

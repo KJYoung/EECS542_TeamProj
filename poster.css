@@ -47,7 +47,7 @@ figcaption b { color: var(--ink) }
 .probe-key { display: flex; gap: .72rem; align-items: center; list-style: none; padding: 0; margin: .32rem 0 .22rem }
 .probe-key li { display: flex; align-items: center; gap: .2rem; font-size: .72rem; color: var(--ink) }
 .probe-key i { width: .54rem; height: .36rem }
-.probe-key .motionmem { background: #1f77b4 }
+.probe-key .motion-token { background: #1f77b4 }
 .probe-key .wan { background: #ff7f0e }
 .probe-key .dino { background: #2ca02c }
 .probe-panels { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; margin-bottom: .22rem }
@@ -90,7 +90,7 @@ thead { border-bottom: .045rem solid #434951 }
 .tiers .group-avg { background: #f2f3f5 }
 .tiers th:nth-last-child(5), .tiers td:nth-last-child(5), .tiers th:nth-last-child(2), .tiers td:nth-last-child(2) { color: #00274c }
 .tiers .groups th { color: var(--ink) }
-.matrix .motionmem, .probes .motionmem { background: #f2f3f5 }
+.matrix .motion-token, .probes .motion-token { background: #f2f3f5 }
 .probes { font-size: .73rem; line-height: 1.13 }
 .probes td, .probes th { padding: .085rem .18rem }
 .footnote { font-size: .7rem; line-height: 1.22; color: var(--muted); margin: .27rem 0 .48rem }

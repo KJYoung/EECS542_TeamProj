@@ -21,11 +21,11 @@
       <section>
         <h2>Motivation</h2>
         <div class="motivation-row sampling">
-          <figure><img src="figures/motionmem/sparse-frames.svg" alt="Two sampled frames lose the motion between them. The motion encoder instead maps each 33-frame video clip to one token."></figure>
+          <figure><img src="figures/panels/sparse-frames.svg" alt="Two sampled frames lose the motion between them. The motion encoder instead maps each 33-frame video clip to one token."></figure>
           <p><strong>Same endpoints, different turns.</strong> In RouteStick, the robot must repeat the path it saw. Sparse frames can miss which side of a pillar it took.</p>
         </div>
         <div class="motivation-row budget">
-          <figure><img src="figures/motionmem/memory-budget.svg" alt="Success by memory budget. MotionMEM reaches 54.3% with 672 tokens. Frame-only memory reaches 44.6% with 4,096 tokens."></figure>
+          <figure><img src="figures/panels/memory-budget.svg" alt="Success by memory budget. MotionMEM reaches 54.3% with 672 tokens. Frame-only memory reaches 44.6% with 4,096 tokens."></figure>
           <p><strong>What does motion add?</strong> Across four tasks with modulation, 512 frame + 160 motion tokens reach <b>54.3%</b> success. Frames alone reach <b>44.6%</b> at 4,096 tokens.</p>
         </div>
       </section>
@@ -50,7 +50,7 @@
         <div class="latent-readouts">
           <h3>Probing eight-way motion classification</h3>
           <ul class="probe-key" aria-label="Feature colors">
-            <li><i class="motionmem"></i>MotionMEM</li>
+            <li><i class="motion-token"></i>MotionMEM</li>
             <li><i class="wan"></i>Pooled Wan</li>
             <li><i class="dino"></i>DINOv2</li>
           </ul>
@@ -69,7 +69,7 @@
     <div class="column evidence">
       <section class="encoder">
         <h2>Motion encoder and policy</h2>
-        <figure><img src="figures/motionmem/two-stage.svg" alt="Stage one trains an encoder and decoder on video latents. Stage two feeds frame and motion tokens to the vision-language-action policy."></figure>
+        <figure><img src="figures/panels/two-stage.svg" alt="Stage one trains an encoder and decoder on video latents. Stage two feeds frame and motion tokens to the vision-language-action policy."></figure>
         <div class="stage-notes">
           <p><b>Train the encoder.</b> A frozen video VAE maps 33 frames to nine latent steps. A causal Transformer encodes one 768-D token. A decoder uses it and the first latent to reconstruct the next eight.</p>
           <p><b>Condition the policy.</b> Freeze the encoder. The π<sub>0.5</sub> policy combines up to 160 motion tokens, one per completed window, with 512 frame tokens.</p>
@@ -77,15 +77,15 @@
       </section>
       <section class="policy">
         <h2>How the policy uses memory</h2>
-        <figure><img src="figures/motionmem/attention.svg" alt="Per-layer attention heatmaps for modulation and context injection on RouteStick."><figcaption><b>Attention.</b> With modulation, action tokens read motion directly. With context injection, frame and language tokens attend to motion.</figcaption></figure>
-        <figure><img src="figures/motionmem/token-swaps.svg" alt="RouteStick sub-goals after token replacement or zeroing, and observed versus predicted press-time shifts on StopCube."><figcaption><b>Token replacement.</b> At later RouteStick sub-goals, the robot follows the donor’s turn in <strong>87%</strong> of swing-only swaps (Wan-1, <strong>63%</strong>). On StopCube, swapping tokens shifts the press time toward the donor’s timing.</figcaption></figure>
-        <figure><img src="figures/motionmem/policy-probes.svg" alt="RouteStick next-move probes by layer and difficulty, plus StopCube pass-count probes."><figcaption><b>Policy probes.</b> At their best layers, four-way next-move accuracy is <strong>67%</strong> for MotionMEM and <strong>55%</strong> for Wan-1. The StopCube probe predicts elapsed passes.</figcaption></figure>
+        <figure><img src="figures/panels/attention.svg" alt="Per-layer attention heatmaps for modulation and context injection on RouteStick."><figcaption><b>Attention.</b> With modulation, action tokens read motion directly. With context injection, frame and language tokens attend to motion.</figcaption></figure>
+        <figure><img src="figures/panels/token-swaps.svg" alt="RouteStick sub-goals after token replacement or zeroing, and observed versus predicted press-time shifts on StopCube."><figcaption><b>Token replacement.</b> At later RouteStick sub-goals, the robot follows the donor’s turn in <strong>87%</strong> of swing-only swaps (Wan-1, <strong>63%</strong>). On StopCube, swapping tokens shifts the press time toward the donor’s timing.</figcaption></figure>
+        <figure><img src="figures/panels/policy-probes.svg" alt="RouteStick next-move probes by layer and difficulty, plus StopCube pass-count probes."><figcaption><b>Policy probes.</b> At their best layers, four-way next-move accuracy is <strong>67%</strong> for MotionMEM and <strong>55%</strong> for Wan-1. The StopCube probe predicts elapsed passes.</figcaption></figure>
       </section>
     </div>
     <div class="column results">
       <section class="decode">
         <h2>Reconstructing the last frame</h2>
-        <figure><img src="figures/motionmem/decoded-events.svg" alt="Four examples compare the first frame, true last frame and decoded frame. A swapped object and motion direction are recovered, while an initially hidden object is lost."><figcaption>Each triplet shows the first frame, true last frame and reconstruction from the first latent and token. A region passes if it is closer to the true outcome than to the counterfactual. The decoder recovers motion direction in all 579 windows and an initially hidden object in 24.6% of cases.</figcaption></figure>
+        <figure><img src="figures/panels/decoded-events.svg" alt="Four examples compare the first frame, true last frame and decoded frame. A swapped object and motion direction are recovered, while an initially hidden object is lost."><figcaption>Each triplet shows the first frame, true last frame and reconstruction from the first latent and token. A region passes if it is closer to the true outcome than to the counterfactual. The decoder recovers motion direction in all 579 windows and an initially hidden object in 24.6% of cases.</figcaption></figure>
       </section>
       <section class="performance">
         <h2>Policy success on RoboMME</h2>
