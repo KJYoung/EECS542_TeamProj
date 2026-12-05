@@ -5,7 +5,7 @@ University of Michigan · EECS 542 · Fall 2026. Open [index.html](index.html) i
 ## Editing
 
 - Edit the narrative, captions, alt text and result tables in [index.html](index.html). [poster.css](poster.css) controls the screen and print layouts.
-- The motion-centric and general RoboMME benchmark tables report mean success rates over three evaluation seeds and three model seeds, respectively. On the four-task benchmark, M and C denote modulation and context injection. The 16-task benchmark uses context injection.
+- The motion-centric and general RoboMME benchmark tables report mean success rates over three evaluation seeds and three model seeds, respectively. The four-task table groups methods by modulation or context injection and lists difficulty tiers down the rows. The 16-task benchmark uses context injection and is split into two blocks by task suite.
 - The synthetic RouteStick embedding uses all 2,400 windows. The probe and 20-neighbor results use the first 1,000 windows (84 episodes) with five episode-grouped folds. The two t-SNE maps are separate projections. Their marks are traced from the provided rendering.
 - Rebuild the synthetic diagrams with `python3 scripts/build_figures.py` (Pillow). The script reads the versioned files in [inputs/](inputs/).
 

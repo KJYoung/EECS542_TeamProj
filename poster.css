@@ -1,84 +1,97 @@
 :root {
-  --blue:#00274c; --maize:#ffcb05; --ink:#192c39; --muted:#455864; --line:#c4cdd1;
-  --serif:Georgia,"Times New Roman",serif;
-  font:min(1vw,18px) Arial,Helvetica,sans-serif; color:var(--ink)
+  --navy: #192741;
+  --ink: #14171b;
+  --muted: #414854;
+  --rule: #969ba0;
+  font: min(1vw, 18px) Arial, Helvetica, sans-serif;
+  color: var(--ink);
 }
-* {box-sizing:border-box}
-body {margin:0;background:#e4e7e9}
-.poster {width:100rem;min-height:75rem;margin:auto;background:white}
-header {background:var(--blue);color:white;padding:.65rem 2rem .72rem;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:1.2rem;border-top:.24rem solid var(--maize)}
-.mast {grid-column:2;grid-row:1 / 3;text-align:right;border-left:1px solid #7891a5;padding-left:1.15rem}.mast strong,.mast span {display:block}.mast span {margin-top:.2rem;line-height:1.25}
-.mast strong {font:600 1.16rem var(--serif)} .mast span {font-size:.78rem}
-h1,h2,h3,p,figure {margin:0}
-h1 {font:normal 2.85rem/1.02 var(--serif);letter-spacing:-.04em;margin:.27rem 0 .18rem}
-.authors {font-size:.91rem;grid-column:1}
-main {padding:.6rem 2rem .54rem}
-h2 {font:normal 1.62rem/1.07 var(--serif);letter-spacing:-.035em;color:var(--blue);margin-bottom:.48rem}
-h3 {color:var(--blue);font-size:.94rem;line-height:1.14;margin:.47rem 0 .27rem}
-h3 span {font-size:.71rem;color:var(--muted);font-weight:400;display:inline-block;margin-left:.42rem}
-p {font-size:.91rem;line-height:1.32}
-.note,figcaption {font-size:.80rem;line-height:1.22}
-figcaption,.fine {color:var(--muted)}
-figure img {width:100%;height:auto;display:block}
-figcaption {margin:.14rem 0 .21rem}
-.fine {font-size:.66rem;line-height:1.24}
-.intro,.analyses,.benchmarks {display:grid;gap:1.4rem}
-.intro {grid-template-columns:1.13fr 1fr}
-.method figure {margin:.25rem 0}.method img {max-height:9.3rem}.triptych img {max-height:8rem}
-.triptych {display:grid;grid-template-columns:1.24fr 1fr 1fr;align-items:end;gap:.55rem;margin:.15rem 0 .3rem}
-.triptych h3 {font-size:.78rem;margin:0 0 .16rem}
-.analyses,.benchmarks {margin-top:.56rem}
-.analyses {grid-template-columns:1fr 1.15fr 1fr}
-.analyses section,.benchmarks section {border-top:.14rem solid var(--blue);padding-top:.38rem;min-width:0}
-.analyses h3:first-of-type {margin-top:.32rem}
-.analyses figure {margin:.17rem 0}
-.embedding img {max-height:8.3rem}
-.policy figure img {max-height:6.4rem}
-.decoding figure {margin:.22rem 0}
-.decoding img {max-height:10.6rem}
-table {border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;color:var(--ink)}
-td,th {text-align:right}
-th {color:var(--blue)}
-th:first-child {text-align:left}
-.probes {font-size:.78rem;margin:.24rem 0;line-height:1.09}
-.probes th,.probes td {padding:.16rem .12rem;border-bottom:1px solid var(--line)}
-.probes tbody th {font-weight:400}
-.probes .motionmem,.matrix .motionmem {background:#f5f3e9}
-.takeaway {border-left:.19rem solid var(--maize);padding-left:.53rem;margin:.52rem 0 0}
-.benchmarks {grid-template-columns:minmax(0,1fr)}
-.benchmark-title {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;column-gap:1rem}
-.benchmarks h2 {margin-bottom:.12rem}
-.matrix {font-size:.69rem;line-height:1.06;white-space:nowrap}
-.matrix th,.matrix td {padding:.055rem .13rem;font-weight:400;border-bottom:1px solid #dce1e3}
-.matrix thead th {font-weight:bold;color:var(--blue)}
-.matrix thead tr:first-child th {text-align:center;border-bottom:1px solid var(--blue)}
-.matrix th:first-child,.matrix td:nth-child(2) {text-align:left}
-.matrix .motionmem th,.matrix .motionmem td:last-child {font-weight:700;color:var(--blue)}
-.matrix .switch > * {border-top:.08rem solid var(--blue)}
-.performance .fine {margin:.2rem 0 .32rem}
-.performance h3 {margin:.3rem 0 .21rem}
-.credit {font-size:.62rem;color:var(--muted)}.credit a {color:inherit}
-@page {size:40in 30in;margin:0}
+* { box-sizing: border-box }
+body { margin: 0; background: #e3e5e8 }
+.poster { width: 100rem; min-height: 75rem; margin: auto; padding: 1.05rem 1.35rem .58rem; background: white }
+h1, h2, h3, p, figure { margin: 0 }
+.masthead { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding: 0 .27rem .87rem }
+h1 { font-size: 3.58rem; font-weight: 750; line-height: 1.03; letter-spacing: -.048em; color: #0c0e10 }
+.authors { margin: .43rem 0 .24rem; font-size: 1.23rem; line-height: 1.12; font-weight: 700 }
+.affiliation { font-size: .87rem }
+.university-logo { width: 5.25rem; height: auto }
+.columns { display: grid; grid-template-columns: minmax(0, 23fr) minmax(0, 41fr) minmax(0, 36fr); align-items: start; gap: 1.05rem }
+.column { min-width: 0 }
+.column > section + section { margin-top: .86rem }
+h2 { background: var(--navy); color: white; text-align: center; font-size: 1.46rem; font-weight: 700; letter-spacing: -.026em; line-height: 1.1; padding: .28rem .25rem .33rem; margin-bottom: .55rem }
+h3 { font-size: 1.04rem; line-height: 1.14; font-weight: 700; margin: .5rem 0 .24rem }
+p { font-size: .96rem; line-height: 1.29 }
+figure img { display: block; width: 100%; height: auto; object-fit: contain }
+figcaption { font-size: .84rem; line-height: 1.23; color: var(--muted); margin-top: .23rem }
+figcaption b { color: var(--ink) }
+.context figure { margin: .49rem 0 }
+.context .lead { font-size: 1.07rem; letter-spacing: -.012em }
+.context section:first-child > figure img { max-height: 11.25rem }
+.pair { display: grid; gap: .25rem; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.pair figure { margin: .12rem 0 .5rem }
+.pair figcaption { font-size: .71rem; color: var(--ink); text-align: center; margin-top: .12rem; font-weight: 700 }
+.latent figure + p { margin-top: .5rem }
+.stage-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: .32rem }
+.stage-notes p { font-size: .86rem; line-height: 1.22 }
+.policy figure { display: grid; grid-template-columns: minmax(0, 2.9fr) minmax(0, 1fr); align-items: center; gap: .75rem }
+.policy figure + figure { border-top: .04rem solid #d1d5d8; margin-top: .45rem; padding-top: .45rem }
+.policy figcaption, .decode figcaption { font-size: .79rem; line-height: 1.23 }
+.policy figcaption b { display: block; margin-bottom: .15rem }
+.decode figure { display: grid; grid-template-columns: minmax(0, 2.45fr) minmax(0, 1fr); gap: .82rem; align-items: center }
+.results h2 { margin-bottom: .42rem }
+.results h3 { font-size: 1.03rem; margin: .32rem 0 .14rem }
+.results .legend { font-size: .76rem; color: var(--muted); line-height: 1.18; margin-bottom: .3rem }
+.table-wrap + .table-wrap { margin-top: .33rem }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums lining-nums; border-block: .065rem solid #353a3e }
+th, td { text-align: right; vertical-align: middle }
+th:first-child { text-align: left }
+thead th { font-weight: 700 }
+thead { border-bottom: .045rem solid #434951 }
+.matrix { font: .72rem/1.12 Georgia, "Times New Roman", serif }
+.matrix th, .matrix td { padding: .065rem .11rem; white-space: nowrap }
+.matrix tbody th, .probes tbody th { font-weight: 400 }
+.matrix:not(.tiers) td:nth-child(2), .matrix:not(.tiers) thead tr:last-child th:nth-child(2) { text-align: left }
+.matrix .groups th { text-align: center; border-bottom: .035rem solid var(--rule) }
+.tiers { font-size: .70rem; line-height: 1.09 }
+.tiers td, .tiers th { padding: .046rem .08rem }
+.tiers thead tr:last-child th { vertical-align: top; text-align: right }
+.tiers thead tr:last-child th:nth-child(-n+2) { text-align: left }
+.tiers thead span { display: block; font-size: .9em; font-weight: 400 }
+.tiers [scope="rowgroup"] { white-space: normal; max-width: 3.25rem; text-align: left; vertical-align: top; font-weight: 700 }
+.tiers [scope="row"] { text-align: left }
+.tiers tbody tr:has([scope="rowgroup"]) > * { border-top: .045rem solid var(--rule) }
+.tiers .group-avg { background: #f2f3f5 }
+.tiers .group-avg > * { font-weight: 700 }
+.tiers th:nth-last-child(5), .tiers td:nth-last-child(5), .tiers th:nth-last-child(2), .tiers td:nth-last-child(2) { color: #00274c }
+.tiers .groups th { color: var(--ink) }
+.matrix .motionmem, .probes .motionmem { background: #f2f3f5 }
+.matrix .motionmem th, .matrix .motionmem td:last-child { font-weight: 700 }
+.probes { font-size: .81rem; line-height: 1.17 }
+.probes td, .probes th { padding: .105rem .25rem }
+.footnote, .credit { font-size: .7rem; line-height: 1.22; color: var(--muted); margin: .27rem 0 .48rem }
+.credit { font-size: .64rem; margin: .24rem 0 0; text-align: right }
+.credit a { color: inherit }
+@page { size: 40in 30in; margin: 0 }
 @media print {
-  :root {font-size:.4in} html,body {background:white;margin:0}
-  * {-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .poster {width:40in;min-height:30in;margin:0}
+  :root { font-size: .4in }
+  html, body { margin: 0; background: white }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact }
+  .poster { width: 40in; min-height: 30in; margin: 0 }
 }
-@media screen and (max-width:740px) {
-  :root {font-size:16px}
-  .poster {width:100%;min-height:0}
-  header,main {padding:1rem}
-  header {display:flex;flex-direction:column;align-items:stretch}.mast {text-align:left;border:0;padding:0}.mast span br{display:none}
-  .mast,.intro,.analyses,.benchmarks {display:flex;flex-direction:column}
-  .mast {gap:.25rem}
-  h1 {font-size:2.4rem;margin:.7rem 0 .4rem}
-  .intro,.analyses,.benchmarks {gap:1rem}
-  .analyses,.benchmarks {margin-top:1rem}
-  .method figure,.scroll {overflow-x:auto}
-  .method img {min-width:39rem}
-  .policy figure img,.embedding img,.decoding img {max-height:none}
-  .matrix {min-width:63rem}
-  .triptych {grid-template-columns:1fr 1fr}
-  .triptych figure:first-child {grid-column:1 / -1;width:70%;margin:auto}
-  .fine {font-size:.76rem}
+@media screen and (max-width: 740px) {
+  :root { font-size: 16px }
+  .poster { width: 100%; min-height: 0; padding: 1rem }
+  .masthead { align-items: flex-start; gap: .65rem; padding: .16rem 0 1.1rem }
+  h1 { font-size: clamp(2rem, 6.8vw, 2.9rem); line-height: 1.05 }
+  .authors { font-size: 1rem; line-height: 1.2 }
+  .university-logo { width: 2.6rem }
+  .columns { display: block }
+  .column + .column, .column > section + section { margin-top: 1.2rem }
+  .context section:first-child > figure img { max-height: 15rem }
+  .policy figure, .decode figure { display: block }
+  .policy figcaption b { display: inline }
+  .stage-notes { grid-template-columns: 1fr; gap: .45rem }
+  .table-wrap { overflow-x: auto }
+  .matrix { min-width: 32rem; font-size: .8rem }
+  .matrix td, .matrix th { padding: .18rem .16rem }
 }
